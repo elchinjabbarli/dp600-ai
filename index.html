@@ -332,7 +332,7 @@ select{
 
   <!-- ============ AYARLAR ============ -->
   <section class="tab" id="tab-settings">
-    <h2 class="set-title">⚙️ Ayarlar</h2>
+    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v9 · <span id="swVer">—</span></span></h2>
 
     <label class="lbl" for="keysArea">Gemini API Anahtarların — her satıra bir tane (4-5 Gmail hesabı)</label>
     <textarea id="keysArea" class="keysarea" rows="5" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…&#10;AIza…   ← 3. hesap" spellcheck="false"></textarea>
@@ -1556,17 +1556,37 @@ function loadModels(){
   $('#bankchip').textContent = '📚 ' + BANK.length;
   renderBank('');
   loadModels();
-  // Baslangicta: model saglamsa otomatik baslat; yarim/bozuksa kullaniciya soyle.
+  // SURUM GOSTER + service worker'i ZORLA guncelle (telefonda eski surum takili kalmasin)
+  if('serviceWorker' in navigator && location.protocol === 'https:'){
+    navigator.serviceWorker.register('./sw.js').then(function(reg){
+      $('#swVer').textContent = 'çevrimdışı hazır';
+      // Yeni surum varsa hemen devreye al; eski sayfa aciksa yenile
+      reg.update().then(function(){
+        if(reg.waiting){ reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
+      });
+      navigator.serviceWorker.addEventListener('controllerchange', function(){
+        // sw degisti — sayfayi bir kez tazele (sonsuz dongu korumasi)
+        if(!window.__swReloaded){ window.__swReloaded = true; location.reload(); }
+      });
+    }).catch(function(){ $('#swVer').textContent = 'çevrimdışı kapalı'; });
+  }
+  // Baslangicta: model saglamsa otomatik baslat; yarim/bozuksa otomatik temizle.
   gemmaUI('off', 'Kontrol ediliyor…');
   opfsModelFile().then(function(f){
-    if(f && !f.partial && !f.stale){
+    if(f && f.stale){
+      // ESKI BOZUK INDIRME: kullaniciya sormadan sil (motor bu dosyayla cokuyor —
+      // "sayfa kapaniyor" dongusunun nedeni buydu)
+      navigator.storage.getDirectory().then(function(root){
+        return root.removeEntry(GEMMA_FILE).catch(function(){});
+      }).then(function(){
+        gemmaUI('off', 'Eski sürümden kalma bozuk model dosyası otomatik silindi. "İndir ve Cihazda Çalıştır" ile yeniden indir (~2,2 GB, bir kez).');
+        $('#gemmaBtn').textContent = '⬇️ İndir ve Cihazda Çalıştır';
+      });
+      return;
+    }
+    if(f && !f.partial){
       gemmaUI('busy', '<b>Model bulundu — cihazdan başlatılıyor…</b> (' + (f.size/1048576).toFixed(0) + ' MB, indirme yok)');
       return gemmaLoad();
-    }
-    if(f && f.stale){
-      gemmaUI('off', 'Eski sürümden kalma bozuk indirme bulundu — düğmeye bas, otomatik temizlenip yeniden indirilecek.');
-      $('#gemmaBtn').textContent = '⬇️ Temizle ve Yeniden İndir';
-      return;
     }
     if(f && f.partial){
       gemmaUI('off', 'Model indirmesi yarım kalmış (%' + Math.floor(f.size / GEMMA_SIZE * 100) + '). "İndir ve Cihazda Çalıştır" ile kaldığı yerden devam et.');

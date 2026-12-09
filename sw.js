@@ -1,15 +1,19 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v8
+// DP-600 AI Asistan service worker - 2026.12.09 v9
+// v9: SKIP_WAITING mesaj destegi (sayfa acikken yeni surum aninda devreye
+//     girer, telefonda eski surum takili kalmasi cozulur), eski bozuk model
+//     dosyasi ACILIsta otomatik silinir (motor cokme dongusunu keser).
 // v8: Gemma indirme duzeltmeleri — sirali (await'li) yazma, pozisyonlu yazma
 //     (resume'da dosyanin basina yazma bug'i), ag kesilince yazilan kismi
-//     kaydetme, eski bozuk indirmeleri otomatik temizleme (stale isareti),
-//     retry'da eski motoru once silme (WebGPU bellek sizmasi -> sekme cokmesi).
-//     Vendor wasm'lari install'da degil ilk kullanimda cache'lenir.
-var CACHE = 'dp600ai-2026.12.09-v8';
+//     kaydetme, retry'da eski motoru once silme (WebGPU bellek sizmasi).
+var CACHE = 'dp600ai-2026.12.09-v9';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+});
+self.addEventListener('message', function (e) {
+  if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
