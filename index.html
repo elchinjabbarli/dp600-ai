@@ -221,6 +221,36 @@ details.why p{margin:0;padding:0 13px 13px;font-size:13px;line-height:1.6;color:
   color:var(--text);font-size:13px;font-weight:600;padding:10px 16px;border-radius:99px;max-width:88vw;text-align:center
 }
 #toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- yerel AI motoru ---------- */
+.badge.ai{color:#c4b5fd;border-color:#7c3aed;background:rgba(124,58,237,.12)}
+#sec-ai{overflow-y:auto;padding:16px 16px 28px}
+.ai-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ai-card h3{margin:0;font-size:14.5px;letter-spacing:.4px}
+.ai-card .sub{font-size:12px;color:var(--dim);line-height:1.55;margin:8px 0 12px}
+.ai-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ai-dot{width:10px;height:10px;border-radius:50%;background:var(--bad);box-shadow:0 0 10px var(--bad);flex:none}
+.ai-dot.ok{background:var(--good);box-shadow:0 0 10px var(--good)}
+.ai-dot.load{background:var(--warn);box-shadow:0 0 10px var(--warn);animation:pulse 1.2s infinite}
+.aitag{font-size:10px;font-family:var(--mono);color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-weight:700;letter-spacing:.5px;margin-left:auto}
+.model{display:flex;gap:11px;align-items:flex-start;border:1.5px solid var(--line);border-radius:13px;padding:12px;margin-bottom:9px;background:var(--panel2);width:100%;text-align:left}
+.model.on{border-color:var(--accent);box-shadow:0 0 14px rgba(34,211,238,.25)}
+.model .rad{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid var(--dim);margin-top:2px}
+.model.on .rad{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 55%,transparent 60%)}
+.model b{font-size:13.5px}
+.model .m{font-size:11.5px;color:var(--dim);display:block;margin-top:3px;line-height:1.5}
+.aibtn{width:100%;padding:14px;border-radius:13px;font-size:14.5px;font-weight:800;letter-spacing:.4px;background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff}
+.aibtn.sec{background:none;border:1.5px solid var(--line);color:var(--dim);font-weight:700;margin-top:8px}
+.aibtn:active{transform:scale(.985)}
+.tgl{display:flex;align-items:center;gap:10px;padding:4px 0}
+.tgl .sw{flex:none;width:44px;height:26px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);position:relative;transition:.2s}
+.tgl.on .sw{background:rgba(52,211,153,.3);border-color:var(--good)}
+.tgl .sw::after{content:'';position:absolute;top:2.5px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.2s}
+.tgl.on .sw::after{left:21px;background:var(--good)}
+.tgl .lb{font-size:12.5px;line-height:1.5}
+.ai-note{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:10px;border-left:3px solid var(--accent2);padding-left:9px}
+#aiStream{font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.cur{display:inline-block;width:8px;height:15px;background:var(--accent);animation:pulse .8s infinite;vertical-align:-2px;border-radius:2px}
 #frame{display:none}
 </style>
 </head>
@@ -231,6 +261,7 @@ details.why p{margin:0;padding:0 13px 13px;font-size:13px;line-height:1.6;color:
     <span class="dot"></span>
     DP-600&nbsp;MINI&nbsp;AI <small>EXAM SCANNER</small>
   </div>
+  <span class="chip" id="aiChip" style="display:none">AI</span>
   <span class="chip" id="bankChip">…</span>
   <span class="chip" id="todayChip">Bugün 0</span>
 </header>
@@ -303,6 +334,43 @@ details.why p{margin:0;padding:0 13px 13px;font-size:13px;line-height:1.6;color:
     <p id="bankCount">…</p>
     <div id="bankList"></div>
   </section>
+
+  <!-- YEREL AI MOTORU -->
+  <section id="sec-ai">
+    <div class="ai-card">
+      <div class="ai-row">
+        <span class="ai-dot" id="aiDot"></span>
+        <h3>YEREL AI MOTORU</h3>
+        <span class="aitag" id="aiTag">KAPALI</span>
+      </div>
+      <p class="sub" style="margin-bottom:10px">
+        Gerçek bir yapay zekâ modeli (<b>Qwen2.5</b>) doğrudan <b>cihazının içinde</b> çalışır — WebGPU ile, tamamen
+        ücretsiz, sunucusuz. Bir kez indirilir, sonra internet olmadan da çalışır. Bankada olmayan soruları bu motor yanıtlar.
+      </p>
+      <div id="webgpuWarn" class="ai-note" style="display:none">
+        Bu tarayıcı WebGPU desteklemiyor. Android Chrome / Edge (güncel sürüm) ile aç veya masaüstünde dene.
+      </div>
+      <div id="modelList"></div>
+      <button class="aibtn" id="aiLoadBtn">YÜKLE VE ÇALIŞTIR</button>
+      <button class="aibtn sec" id="aiUnloadBtn" style="display:none">MODELİ BOŞALT</button>
+    </div>
+    <div class="ai-card">
+      <h3 style="font-size:13px">AYAR</h3>
+      <div class="tgl on" id="aiAskTgl" style="margin-top:10px">
+        <span class="sw"></span>
+        <span class="lb">Bankada eşleşme yoksa AI'a otomatik sor<br><span style="color:var(--dim);font-size:11px">(kamera açıkken kendiliğinden cevaplar)</span></span>
+      </div>
+    </div>
+    <div class="ai-card">
+      <h3 style="font-size:13px">NASIL ÇALIŞIR?</h3>
+      <p class="sub" style="margin:8px 0 0">
+        1) Soru kameradan okunur (OCR).<br>
+        2) Önce bankadaki doğrulanmış sorularla eşleşir → <b>kesin cevap</b> anında.<br>
+        3) Bankada yoksa yerel AI modeli, bankadan en benzer soruları örnek alarak (<b>RAG</b>) cevabı <b>tahmin eder</b>.<br>
+        4) AI cevapları mor <b>“AI TAHMİNİ”</b> etiketiyle gösterilir; banka cevabı her zaman önceliklidir.
+      </p>
+    </div>
+  </section>
 </main>
 
 <nav id="tabbar">
@@ -317,6 +385,10 @@ details.why p{margin:0;padding:0 13px 13px;font-size:13px;line-height:1.6;color:
   <button id="tab-bank">
     <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg>
     BANKA
+  </button>
+  <button id="tab-ai">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.4L18 9l-4.3 1.6L12 15l-1.7-4.4L6 9l4.3-1.6L12 3z"/><path d="M19 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>
+    AI
   </button>
 </nav>
 
@@ -519,7 +591,9 @@ var state = {
   torch: false,
   pinned: false,
   stableKey: null, stableCount: 0,
-  currentKey: null, seen: {}
+  currentKey: null, seen: {},
+  lastOcrText: '',
+  ai: { engine: null, model: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', loading: false, ready: false, askOnMiss: true, busy: false, lastKey: null, lastAt: 0 }
 };
 
 /* ---------- kalici durum ---------- */
@@ -595,7 +669,7 @@ function setStatus(mode, extra) {
 /* ---------- sekmeler ---------- */
 function switchTab(name) {
   state.tab = name;
-  ['cam', 'type', 'bank'].forEach(function (t) {
+  ['cam', 'type', 'bank', 'ai'].forEach(function (t) {
     $('tab-' + t).classList.toggle('on', t === name);
     $('sec-' + t).classList.toggle('on', t === name);
   });
@@ -693,7 +767,8 @@ async function runOcr() {
     var out = await state.worker.recognize($('frame'));
     var text = (out && out.data && out.data.text) || '';
     $('ocrPreview').textContent = text.replace(/\s+/g, ' ').slice(0, 120);
-    handleMatch(DP600Matcher.matchText(state.index, text, 3));
+    state.lastOcrText = text;
+    handleMatch(DP600Matcher.matchText(state.index, text, 3), text);
   } catch (e) { /* sessiz devam */ }
   wrap.classList.remove('busy');
   state.busy = false;
@@ -703,8 +778,9 @@ setInterval(function () {
 }, 2400);
 
 /* ---------- eslesme ---------- */
-function handleMatch(m) {
-  if (!m || !m.top) { setStatus('nomatch'); return; }
+function handleMatch(m, ocrText) {
+  if (state.ai.busy) return;
+  if (!m || !m.top) { setStatus('nomatch'); if (ocrText) aiMaybeAnswer(ocrText, []); return; }
   var s = m.top.score;
   var sheetOpen = $('sheet').classList.contains('open');
   if (s >= 0.68 && m.margin >= 0.04) {
@@ -719,6 +795,7 @@ function handleMatch(m) {
     setStatus('unsure', Math.round(s * 100));
   } else {
     setStatus('nomatch');
+    if (ocrText) aiMaybeAnswer(ocrText, m.list);
     if (!$('sheet').classList.contains('open')) $('candView').style.display = 'none';
   }
 }
@@ -778,6 +855,14 @@ function showCandidates(list) {
     b.onclick = function () { showAnswer(h, false); };
     v.appendChild(b);
   });
+  if (aiReady()) {
+    var ab = document.createElement('button');
+    ab.className = 'cand';
+    ab.style.borderColor = 'rgba(167,139,250,.6)';
+    ab.innerHTML = '<span class="cpct" style="color:#c4b5fd">AI</span><span style="color:#c4b5fd">Bankada kesin cevap yok — yerel AI motoruna sor</span>';
+    ab.onclick = function () { aiAnswer(state.lastOcrText || '', list, true); };
+    v.appendChild(ab);
+  }
   $('ansWrap').style.display = 'none';
   $('candView').style.display = '';
   $('sheet').classList.add('open');
@@ -802,9 +887,11 @@ $('fileInput').addEventListener('change', function (ev) {
       var out = await state.worker.recognize(c);
       var text = (out && out.data && out.data.text) || '';
       $('ocrPreview').textContent = text.replace(/\s+/g, ' ').slice(0, 120);
+      state.lastOcrText = text;
       var m = DP600Matcher.matchText(state.index, text, 3);
       if (m.top && m.top.score >= 0.5) showAnswer(m.top, false, m);
       else if (m.top && m.top.score >= 0.35) showCandidates(m.list);
+      else if (aiMaybeAnswer(text, m.list)) { setStatus('reading'); }
       else { setStatus('nomatch'); toast('Soru bulunamadı — net ve yakından çek'); }
     } catch (e) { toast('Okuma hatası'); }
     state.busy = false;
@@ -818,10 +905,11 @@ $('fileInput').addEventListener('change', function (ev) {
 $('typeGo').onclick = function () {
   var v = $('typeInput').value;
   if (!v.trim()) { toast('Soru metnini yaz'); return; }
+  state.lastOcrText = v;
   var m = DP600Matcher.matchText(state.index, v, 3);
   if (m.top && m.top.score >= 0.5) showAnswer(m.top, false, m);
   else if (m.top && m.top.score >= 0.35) showCandidates(m.list);
-  else toast('Bankada eşleşme yok (%' + Math.round((m.top ? m.top.score : 0) * 100) + ')');
+  else if (!aiAnswer(v, m.list, true)) toast('Bankada eşleşme yok — AI sekmesinden modeli yükle');
 };
 
 /* ---------- olaylar ---------- */
@@ -852,6 +940,13 @@ $('tab-type').onclick = function () { switchTab('type'); };
 $('tab-bank').onclick = function () { switchTab('bank'); renderBankList(); };
 $('bankSearch').addEventListener('input', renderBankList);
 $('bankRefresh').onclick = refreshBank;
+$('tab-ai').onclick = function () { switchTab('ai'); };
+$('aiLoadBtn').onclick = function () { aiInit(); };
+$('aiUnloadBtn').onclick = function () { aiUnload(); };
+$('aiAskTgl').onclick = function () {
+  state.ai.askOnMiss = !state.ai.askOnMiss;
+  this.classList.toggle('on', state.ai.askOnMiss);
+};
 document.addEventListener('visibilitychange', function () {
   if (!document.hidden && state.tab === 'cam' && !state.stream) startCamera();
 });
@@ -860,10 +955,178 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js').catch(function () {});
 }
 
+/* ---------- yerel AI motoru (WebLLM) ---------- */
+var AI_MODELS = [
+  { id: 'Qwen2.5-0.5B-Instruct-q4f16_1-MLC', name: 'Qwen2.5 0.5B', size: '~400 MB', desc: 'Hızlı: çoğu telefonda 1-2 dakikada iner, soruları birkaç saniyede yanıtlar.' },
+  { id: 'Qwen2.5-1.5B-Instruct-q4f16_1-MLC', name: 'Qwen2.5 1.5B', size: '~1.1 GB', desc: 'Daha isabetli: güçlü telefon ve masaüstü için önerilir, indirme biraz uzun sürer.' }
+];
+function aiReady() { return !!(state.ai && state.ai.ready && state.ai.engine); }
+function renderModels() {
+  var box = $('modelList'); if (!box) return;
+  box.innerHTML = '';
+  AI_MODELS.forEach(function (m) {
+    var b = document.createElement('button');
+    b.className = 'model' + (state.ai.model === m.id ? ' on' : '');
+    b.innerHTML = '<span class="rad"></span><span><b>' + m.name + '</b> <span style="color:var(--dim);font-weight:400;font-size:11.5px">&middot; ' + m.size + '</span>' +
+      '<span class="m">' + m.desc + '</span></span>';
+    b.onclick = function () {
+      if (state.ai.ready || state.ai.loading) { toast('Önce mevcut modeli boşalt'); return; }
+      state.ai.model = m.id;
+      renderModels();
+    };
+    box.appendChild(b);
+  });
+}
+function aiUiUpdate() {
+  var chip = $('aiChip'), dot = $('aiDot'), tag = $('aiTag');
+  var loadBtn = $('aiLoadBtn'), unBtn = $('aiUnloadBtn'), warn = $('webgpuWarn');
+  if (!chip) return;
+  var gpu = !!navigator.gpu;
+  if (warn) warn.style.display = gpu ? 'none' : '';
+  if (aiReady()) {
+    chip.style.display = ''; chip.textContent = 'AI hazır';
+    chip.style.color = 'var(--good)'; chip.style.borderColor = 'var(--good)';
+    if (dot) dot.className = 'ai-dot ok';
+    if (tag) { tag.textContent = 'HAZIR'; tag.style.color = 'var(--good)'; tag.style.borderColor = 'var(--good)'; }
+    if (loadBtn) { loadBtn.textContent = 'MODEL HAZIR'; loadBtn.style.display = 'none'; }
+    if (unBtn) unBtn.style.display = '';
+  } else if (state.ai.loading) {
+    chip.style.display = ''; chip.textContent = 'AI iniyor…';
+    chip.style.color = 'var(--warn)'; chip.style.borderColor = 'var(--warn)';
+    if (dot) dot.className = 'ai-dot load';
+    if (tag) { tag.textContent = 'İNDİRİLİYOR'; tag.style.color = 'var(--warn)'; tag.style.borderColor = 'var(--warn)'; }
+    if (loadBtn) loadBtn.style.display = 'none';
+    if (unBtn) unBtn.style.display = '';
+  } else {
+    chip.style.display = 'none';
+    if (dot) dot.className = 'ai-dot';
+    if (tag) { tag.textContent = 'KAPALI'; tag.style.color = 'var(--dim)'; tag.style.borderColor = 'var(--line)'; }
+    if (loadBtn) { loadBtn.textContent = 'YÜKLE VE ÇALIŞTIR'; loadBtn.style.display = ''; }
+    if (unBtn) unBtn.style.display = 'none';
+  }
+}
+async function aiInit() {
+  if (state.ai.loading || aiReady()) return;
+  if (!navigator.gpu) { toast('Tarayıcı WebGPU desteklemiyor — Chrome/Edge dene'); return; }
+  state.ai.loading = true;
+  aiUiUpdate();
+  var ov = $('loader'); ov.classList.add('on');
+  $('loaderText').textContent = 'AI motoru alınıyor';
+  $('loaderSub').textContent = 'Model bir kez cihazına iner, sonra çevrimdışı de çalışır.';
+  try {
+    var webllm = await import('https://esm.run/@mlc-ai/web-llm');
+    $('loaderText').textContent = 'AI modeli indiriliyor';
+    state.ai.engine = await webllm.CreateMLCEngine(state.ai.model, {
+      initProgressCallback: function (r) {
+        var p = Math.round((r.progress || 0) * 100);
+        $('loaderFill').style.width = p + '%';
+        var t = String(r.text || '').replace(/\s+/g, ' ').slice(0, 110);
+        $('loaderSub').textContent = t ? t + ' · ' + p + '%' : 'Model kuruluyor…';
+      }
+    });
+    state.ai.ready = true;
+    toast('AI motoru hazır — bankada olmayan soruları da yanıtlar');
+  } catch (e) {
+    state.ai.engine = null;
+    toast('AI yüklenemedi: ' + String((e && e.message) || e).slice(0, 90));
+  }
+  ov.classList.remove('on');
+  $('loaderFill').style.width = '0%';
+  state.ai.loading = false;
+  aiUiUpdate();
+}
+async function aiUnload() {
+  if (state.ai.loading) return;
+  try { if (state.ai.engine && state.ai.engine.unload) await state.ai.engine.unload(); } catch (e) {}
+  state.ai.engine = null;
+  state.ai.ready = false;
+  aiUiUpdate();
+  toast('AI modeli boşaltıldı');
+}
+function aiMaybeAnswer(ocrText, hits) {
+  if (!ocrText || !state.ai.askOnMiss || !aiReady() || state.ai.busy || state.pinned) return false;
+  var norm = DP600Matcher.normalizeText(ocrText);
+  if (norm.length < 70) return false;
+  var key = norm.slice(0, 110);
+  var now = Date.now();
+  if (key === state.ai.lastKey && now - state.ai.lastAt < 120000) return false;
+  state.ai.lastKey = key; state.ai.lastAt = now;
+  aiAnswer(ocrText, hits || [], false);
+  return true;
+}
+function aiBuildMessages(questionText, hits) {
+  var sys = 'You are an expert tutor for the Microsoft DP-600 exam (Implementing Analytics Solutions Using Microsoft Fabric; Fabric Analytics Engineer Associate). '
+    + 'Domains: OneLake, lakehouse and warehouse, shortcuts, Direct Lake, DAX and Power BI, Spark and notebooks, pipelines and Dataflows Gen2, deployment pipelines, workspace and item security (RLS/CLS), T-SQL, Python, medallion architecture. '
+    + 'Answer in Turkish. Format strictly: first line "CEVAP: <letter or letters> — <short answer text>", then a line "NEDEN: <2-4 sentence explanation>". '
+    + 'The question is OCR text from a camera, so tolerate typos. If multiple choices apply, list them all. If it is clearly not a Microsoft Fabric/DP-600 question, reply exactly: "DP-600 kapsamı dışında bir soru."';
+  var user = 'SINAV SORUSU:\n' + String(questionText).slice(0, 2400);
+  var ex = [];
+  (hits || []).forEach(function (h) {
+    if (!h || !h.item || h.score < 0.25) return;
+    var ans = (h.item.a && h.item.a.length) ? h.item.a.join(' | ') : (h.item.c || []).filter(function (c) { return c[1]; }).map(function (c) { return c[0]; }).join(' | ');
+    if (!ans) return;
+    ex.push('BENZER SORU ' + (ex.length + 1) + ': ' + h.item.q + '\nDOĞRU CEVABI: ' + ans);
+  });
+  if (ex.length) user += '\n\nBankadan benzer örnekler (ipucu olarak kullan, asıl soru yukarıda):\n' + ex.join('\n\n');
+  user += '\n\nŞimdi yukarıdaki SINAV SORUSUNU çöz.';
+  return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+}
+function aiSheetOpen(questionText) {
+  $('sheetTitle').textContent = 'AI TAHMİNİ';
+  var cb = $('confBadge'); cb.textContent = 'YEREL AI'; cb.className = 'badge ai';
+  $('qSnip').textContent = String(questionText || '').replace(/\s+/g, ' ').slice(0, 260);
+  $('whyBody').textContent = 'Bu cevap cihazının içinde çalışan Qwen2.5 modelinden geliyor; bankadaki doğrulanmış cevap değil. Doğruluğunu kritik yerlerde kontrol et.';
+  $('linkList').innerHTML = '';
+  $('typeNote').textContent = '';
+  $('altWrap').innerHTML = '';
+  $('candView').style.display = 'none';
+  $('ansWrap').style.display = '';
+  $('ansView').innerHTML = '<div class="ans" style="border-color:rgba(167,139,250,.5);background:rgba(124,58,237,.1)">' +
+    '<span style="flex:1;color:#ede9fe" id="aiStream"><span class="cur"></span></span></div>';
+  $('sheet').classList.add('open');
+  return $('aiStream');
+}
+async function aiAnswer(questionText, hits, force) {
+  if (!aiReady()) return false;
+  if (!questionText || !String(questionText).trim()) { toast('Soru metni okunamadı'); return false; }
+  if (state.ai.busy) { toast('AI şu an bir soruyu yanıtlıyor…'); return true; }
+  var norm = DP600Matcher.normalizeText(questionText).slice(0, 110);
+  state.ai.lastKey = norm; state.ai.lastAt = Date.now();
+  state.ai.busy = true;
+  var target = aiSheetOpen(questionText);
+  var acc = '';
+  try {
+    var stream = await state.ai.engine.chat.completions.create({
+      messages: aiBuildMessages(questionText, hits),
+      temperature: 0.2,
+      max_tokens: 460,
+      stream: true
+    });
+    for await (var chunk of stream) {
+      var d = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta && chunk.choices[0].delta.content;
+      if (d) {
+        acc += d;
+        target.innerHTML = esc(acc) + '<span class="cur"></span>';
+        var sh = $('sheet'); sh.scrollTop = sh.scrollHeight;
+      }
+    }
+    target.innerHTML = esc(acc) || '(model boş cevap verdi — tekrar dene)';
+  } catch (e) {
+    target.innerHTML = '<b style="color:var(--bad)">AI cevaplayamadı.</b><br>' + esc(String((e && e.message) || e).slice(0, 160)) +
+      '<br><br>AI sekmesinden modeli yeniden yüklemeyi dene.';
+    state.ai.ready = false;
+    aiUiUpdate();
+  }
+  state.ai.busy = false;
+  return true;
+}
+
 /* ---------- baslangic ---------- */
 loadSeen();
 rebuildIndex();
 renderBankList();
+renderModels();
+aiUiUpdate();
 $('todayChip').textContent = 'Bugün ' + loadToday();
 switchTab('cam');
 })();
