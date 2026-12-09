@@ -17,13 +17,19 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 
 ## Özellikler
 - 📷 **Kamera**: soruyu çerçeveleye al, büyük düğmeye bas → 2-5 saniyede cevap (harf + Türkçe açıklama + güven %)
+- 🔴 **Canlı Okuma modu**: kamerayı açık tut, düğmeye basmaya gerek yok — uygulama soruyu kendisi fark eder,
+  cevabı **harf olarak kameranın üzerine** yazar; soru değişince otomatik yeniden araştırır (Wake Lock ile ekran açık kalır)
+- 🧠 **Yerel Gemma 4 E2B**: model cihazına bir kez indirilir (~1,9 GB, Wi-Fi ile) ve tamamen telefonda çalışır —
+  **internet, anahtar, kota gerekmez, limitsizdir**. Gemini anahtarı bitince otomatik devralır. iPhone 17 / iOS 26+ (WebGPU) ve güncel Android Chrome destekli.
+- 🔎 **OCR + banka**: canlı modda soru önce cihazda okunur (tesseract.js) ve 50 soruluk doğrulanmış bankayla
+  karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap
 - 🔦 Fener, 🖼️ galeriden fotoğraf, 💬 yazarak sorma
 - 📚 50 soruluk doğrulanmış banka (arama + gerekçeler; internetsiz çalışır)
 - 🔑 **Çoklu anahtar**: 4-5 Gmail hesabının API anahtarını gir — kredisi/kotası biten otomatik atlanır, sıradakine geçilir
 - 🪜 **Otomatik model kaskadı** (Aralık 2026 güncel): en güçlü modelle başlar
   (Gemini 3.1 Pro → 3.8 Flash → 3.6 Flash → 3 Flash → 3.5 Flash-Lite), çalışmayınca bir altına iner;
-  son başarılı kombinasyon hatırlanır
-- ⚙️ Ayarlar: **Anahtarları Test Et** (her anahtarın durumunu ve en güçlü erişilebilir modelini gösterir), model seçimi
+  son başarılı kombinasyon hatırlanır. Yerel Gemma hazır olduğunda API tükendiğinde her zaman ona düşer.
+- ⚙️ Ayarlar: **Anahtarları Test Et**, model seçimi, yerel Gemma yönetimi (indir / sil)
 - 📲 PWA: ana ekrana eklenebilir, tam ekran uygulama gibi açılır
 
 ## Model kaskadı neden güncellendi? (9 Aralık 2026)
@@ -35,7 +41,8 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
   Uygulama bu üçüne de uyum sağladı (bütçe 32768, `thinkingLevel: low`, thought-parça filtresi).
 
 ## "Krediler tükendi" (402) hatası alırsan
-`ai.studio/projects` → Billing bölümünden ön ödeme kredisi yükle.
+En kalıcı çözüm: **Ayarlar → Yerel Gemma → İndir** — model cihazına iner, bir daha asla kredi/kota harcamazsın.
+Ya da: `ai.studio/projects` → Billing bölümünden ön ödeme kredisi yükle.
 Flash sınıfı modeller çok ucuz — bir soru ≈ 0,1 kuruş.
 Alternatif: Her Gmail hesabınla ayrı anahtar alıp hepsini Ayarlar'a gir — kaskad otomatik geçer.
 

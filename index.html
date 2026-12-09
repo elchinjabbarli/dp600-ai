@@ -47,6 +47,7 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   background:#05070d;border:1px solid var(--line);border-radius:22px;overflow:hidden;
 }
 .stage video,.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video[hidden],.stage img[hidden],.live-badge[hidden],.live-answer[hidden],.dl-bar[hidden]{display:none}
 .frame{
   position:absolute;inset:7%;border:2px dashed rgba(255,255,255,.4);border-radius:16px;
   pointer-events:none;
@@ -61,10 +62,51 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   font-size:16px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--acc2),var(--acc));
   border:none;border-radius:999px;padding:15px 26px;cursor:pointer;box-shadow:0 8px 28px rgba(16,185,129,.4);
 }
+/* ---------- CANLI SONUÇ OVERLAY ---------- */
+.live-badge{
+  position:absolute;top:10px;left:10px;z-index:6;
+  display:flex;align-items:center;gap:6px;
+  background:rgba(5,8,15,.72);border:1px solid var(--line);border-radius:999px;
+  padding:5px 11px;font-size:11.5px;font-weight:700;color:#cfe3ff;letter-spacing:.4px;
+  backdrop-filter:blur(6px);
+}
+.live-badge .dot{width:7px;height:7px;border-radius:50%;background:#38bdf8;animation:pulse 1.2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.live-answer{
+  position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:6;
+  min-width:86px;text-align:center;pointer-events:none;
+}
+.live-answer .L{
+  display:block;font-size:64px;font-weight:900;line-height:1;color:var(--acc);
+  text-shadow:0 0 30px rgba(34,197,94,.65);background:rgba(5,8,15,.62);
+  border:2px solid rgba(34,197,94,.55);border-radius:20px;padding:10px 16px;backdrop-filter:blur(6px);
+}
+.live-answer .sub{
+  display:block;margin-top:6px;font-size:11px;font-weight:700;color:#cfe3ff;letter-spacing:.5px;
+  background:rgba(5,8,15,.62);border-radius:999px;padding:3px 8px;backdrop-filter:blur(6px);
+}
+.live-answer.think .L{color:#38bdf8;border-color:rgba(56,189,248,.5);text-shadow:0 0 26px rgba(56,189,248,.5);animation:pulse 1s infinite}
+.live-switch{
+  position:absolute;left:10px;bottom:10px;z-index:6;
+  display:flex;align-items:center;gap:7px;
+  background:rgba(5,8,15,.72);border:1px solid var(--line);border-radius:999px;
+  padding:7px 12px;font-size:12px;font-weight:700;color:#cfe3ff;cursor:pointer;
+  backdrop-filter:blur(6px);user-select:none;-webkit-user-select:none;
+}
+.live-switch .knob{
+  width:30px;height:17px;border-radius:99px;background:#22304e;position:relative;transition:background .2s;
+}
+.live-switch .knob::after{
+  content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;
+  background:#93a6c9;transition:all .2s;
+}
+.live-switch.on .knob{background:rgba(34,197,94,.5)}
+.live-switch.on .knob::after{left:15px;background:var(--acc)}
 .loader{
   position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;
-  background:rgba(5,8,15,.6);backdrop-filter:blur(3px);
+  background:rgba(5,8,15,.6);backdrop-filter:blur(3px);z-index:8;
 }
+.loader[hidden]{display:none}
 .spin{
   width:46px;height:46px;border-radius:50%;
   border:4px solid rgba(255,255,255,.18);border-top-color:var(--acc);
@@ -189,6 +231,25 @@ select{
 .info.warn{border-color:rgba(245,158,11,.4);color:#f3dcae}
 .info b{color:var(--text)}
 
+/* ---------- YEREL GEMMA PANELİ ---------- */
+.gemma-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:8px}
+.gemma-head{display:flex;align-items:center;gap:10px}
+.gemma-head .g-ico{font-size:22px}
+.gemma-head b{font-size:15px}
+.gemma-head .badge{
+  margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.6px;border-radius:99px;padding:4px 10px;
+  background:rgba(56,189,248,.12);color:#9fd8f8;border:1px solid rgba(56,189,248,.35);
+}
+.gemma-head .badge.ok{background:rgba(34,197,94,.12);color:#a5ecc6;border-color:rgba(34,197,94,.4)}
+.gemma-head .badge.err{background:rgba(239,68,68,.1);color:#f3b1b1;border-color:rgba(239,68,68,.4)}
+.gemma-desc{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:8px}
+.gemma-status{font-size:12.5px;line-height:1.5;margin-top:10px;color:var(--mut)}
+.gemma-status b{color:var(--text)}
+.dl-bar{height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+.dl-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border-radius:99px;transition:width .3s}
+.gemma-actions{display:flex;gap:10px;margin-top:12px}
+.gemma-actions .btn{font-size:13.5px;padding:12px 14px}
+
 /* ---------- ALT BAR ---------- */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;
@@ -228,6 +289,9 @@ select{
       <video id="video" autoplay playsinline muted></video>
       <img id="frozen" alt="" hidden>
       <div class="frame" id="frame" hidden></div>
+      <div class="live-badge" id="liveBadge" hidden><span class="dot"></span>CANLI OKUMA</div>
+      <div class="live-answer" id="liveAnswer" hidden><span class="L">?</span><span class="sub">soru bekleniyor</span></div>
+      <div class="live-switch" id="liveSwitch" role="switch" aria-checked="false"><span>Canlı</span><span class="knob"></span></div>
       <div class="stage-hint" id="stageHint">Kamerayı aç, soruyu çerçeveleye al</div>
       <div class="loader" id="loader" hidden>
         <div class="spin"></div>
@@ -275,6 +339,20 @@ select{
     <label class="lbl" for="modelSel">Model Kaskadı</label>
     <select id="modelSel"></select>
     <p class="hint"><b>⚡ Otomatik (önerilen):</b> en güçlü modelle başlar (Gemini 3.1 Pro → 3.8 Flash → 3.6 Flash → 3 Flash → Flash-Lite…). Çalışmayan anahtarı/modeli otomatik atlar, bir alt ile devam eder.</p>
+
+    <label class="lbl">Yerel Gemma — cihazda çalışan, limitsiz model 🆓</label>
+    <div class="gemma-panel" id="gemmaPanel">
+      <div class="gemma-head"><span class="g-ico">🧠</span><b>Gemma 4 E2B (Google)</b><span class="badge" id="gemmaBadge">KAPALI</span></div>
+      <div class="gemma-desc">Model telefonuna <b>bir kez (~1,9 GB)</b> indirilir, sonra tamamen cihazında çalışır —
+      <b>internet, anahtar ve kota gerekmez, limitsizdir</b>. Soru fotoğrafını okuyup cevabı bulur.
+      iPhone 17 ve yeni Android'lerde (WebGPU) hızlı çalışır.</div>
+      <div class="gemma-status" id="gemmaStatus">Durum: henüz yüklenmedi.</div>
+      <div class="dl-bar" id="dlBar" hidden><i id="dlFill"></i></div>
+      <div class="gemma-actions">
+        <button class="btn primary" id="gemmaBtn">⬇️ İndir ve Cihazda Çalıştır</button>
+        <button class="btn" id="gemmaDel" hidden>🗑️ Sil</button>
+      </div>
+    </div>
 
     <div class="info warn">
       <b>⚠️ "Krediler tükendi" (402) hatası alırsan:</b> <b>ai.studio/projects</b> → Billing bölümünden
@@ -451,7 +529,8 @@ function startCam(){
     btnStart.style.display = 'none';
     frame.hidden = false;
     btnShot.disabled = false;
-    $('#stageHint').textContent = 'Soruyu çerçeveleye al, sonra büyük düğmeye bas';
+    $('#stageHint').textContent = live.on ? 'Canlı okuma aktif — soruyu çerçeveleye al' : 'Soruyu çerçeveleye al, sonra büyük düğmeye bas';
+    if(live.on && !live.timer){ live.timer = setInterval(liveTick, 2500); }
   }).catch(camError);
 }
 function stopCam(){
@@ -460,6 +539,7 @@ function stopCam(){
   btnShot.disabled = true;
   torchOn = false;
   btnTorch.classList.remove('on');
+  if(live.on) liveStop();
 }
 btnStart.addEventListener('click', startCam);
 btnTorch.addEventListener('click', function(){
@@ -489,6 +569,7 @@ function capture(){
   try { video.pause(); } catch(e){}   // donuk kare titremesin
   frozen.src = du;
   frozen.hidden = false;
+  if(live.on) liveStop();
   runAI(du.split(',')[1], null);
 }
 
@@ -676,64 +757,87 @@ function callGemini(key, model, parts){
 function runAI(b64, text){
   if(busy) return;
   var keys = getKeys();
-  if(!keys.length){
+  var hasGemma = !!(localLLM.engine);
+  if(!keys.length && !hasGemma){
     showError('Gemini anahtarı girilmemiş. Ayarlar → anahtar kutusuna Google AI Studio\'dan (aistudio.google.com → Get API key) aldığın anahtarlarını yapıştır — her satıra bir tane, 4-5 Gmail hesabının hepsini girebilirsin. Anahtarlar sadece bu cihazda saklanır.');
     return;
   }
   busy = true;
   showLoading(true);
   setLoader('AI soruyu okuyor…');
+  var finish = function(fn, arg, arg2){
+    busy = false;
+    showLoading(false);
+    fn(arg, arg2);
+  };
+  askAI(b64, text, {
+    onProgress: setLoader,
+    onDone: function(r, att){ finish(renderAI, r, att); },
+    onErr: function(e){ finish(showError, e && e.message); }
+  });
+}
+
+/* ============ PAYLASILAN AI KASKADI (normal + canli mod ortak) ============ */
+function askAI(b64, text, cb){
+  var keys = getKeys();
   var models = getModel() === 'auto' ? MODEL_CASCADE.slice() : [ getModel() ];
   var parts = [];
   if(b64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
   parts.push({ text: text ? text : 'Read the exam question in this photo and answer it. Reply with the JSON object only.' });
-  var attempts = buildAttempts(keys, models);
-  var i = 0, tried = 0;
-  var runStart = Date.now();
-  var watchdog = null;
-  function finish(){
-    busy = false;
-    showLoading(false);
-    if(watchdog){ clearTimeout(watchdog); watchdog = null; }
-  }
-  function next(){
-    if(i >= attempts.length){
-      finish();
-      showError(summaryError(keys));
-      return;
-    }
-    // Bekci: toplam 2 dakikayi asarsa artik dur - sonsuz beklemesin
-    if(Date.now() - runStart > 120000){
-      finish();
-      showError('Cevap alınamadı — süre doldu. İnternet bağlantını kontrol edip tekrar dene.');
-      return;
-    }
-    var a = attempts[i++];
-    var s = keyState(a.key);
-    if(s.dead) return next();
-    var mu = s.modelUntil && s.modelUntil[a.model];
-    if(mu && Date.now() < mu) return next();
-    if(s.modelBlocked[a.model]) return next();
-    var disc = session.discovered[a.key];
-    if(disc && disc.length && disc.indexOf(a.model) < 0) return next();
-    tried++;
-    setLoader((tried > 1 ? 'Anahtar ' + (keys.indexOf(a.key) + 1) + ' · ' + shortModel(a.model) + ' deneniyor…' : 'AI soruyu okuyor · ' + shortModel(a.model)));
-    callGemini(a.key, a.model, parts).then(function(r){
-      session.sticky = a;
-      finish();
-      renderAI(r, a, keys);
-    }).catch(function(e){
-      try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
-      next();
+
+  // 1) Yerel Gemma (limitsiz) — anahtar yoksa veya localOnce aciksa once bunu dene
+  var useLocalFirst = localLLM.engine && (!keys.length || localStorage.getItem('dp600_localfirst') !== '0');
+  function tryLocal(){
+    if(!localLLM.engine) return Promise.reject(new Error('no-local'));
+    return localAsk(b64, text).then(function(r){
+      if(r) { r.src = 'gemma'; return r; }
+      throw new Error('no-local');
     });
   }
-  // Mutlak bekci: istek tamamen takilirsa (fetch hic donmezse) bile 2 dk sonra arayuz serbest kalir
-  watchdog = setTimeout(function(){
-    if(!busy) return;
-    finish();
-    showError('Cevap alınamadı — süre doldu (2 dakika). Bağlantı zayıf olabilir — tekrar dene.');
-  }, 122000);
-  try { next(); } catch(err){ finish(); showError('Beklenmeyen bir hata oluştu — tekrar dene.'); }
+  function tryApi(){
+    var attempts = buildAttempts(keys, models);
+    var i = 0, tried = 0;
+    var runStart = Date.now();
+    return new Promise(function(resolve, reject){
+      function next(){
+        if(i >= attempts.length){ reject(new Error(summaryError(keys))); return; }
+        if(Date.now() - runStart > 120000){ reject(new Error('Cevap alınamadı — süre doldu. İnternet bağlantını kontrol edip tekrar dene.')); return; }
+        var a = attempts[i++];
+        var s = keyState(a.key);
+        if(s.dead) return next();
+        var mu = s.modelUntil && s.modelUntil[a.model];
+        if(mu && Date.now() < mu) return next();
+        if(s.modelBlocked[a.model]) return next();
+        var disc = session.discovered[a.key];
+        if(disc && disc.length && disc.indexOf(a.model) < 0) return next();
+        tried++;
+        if(cb && cb.onProgress) cb.onProgress('AI soruyu okuyor · ' + shortModel(a.model) + (tried > 1 ? ' (' + tried + '. deneme)' : ''));
+        callGemini(a.key, a.model, parts).then(function(r){
+          session.sticky = a;
+          resolve(r);
+        }).catch(function(e){
+          try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
+          next();
+        });
+      }
+      try { next(); } catch(err){ reject(new Error('Beklenmeyen bir hata oluştu — tekrar dene.')); }
+    });
+  }
+  if(useLocalFirst){
+    tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){
+      if(!keys.length){ cb.onErr(new Error('Yerel Gemma bu soruyu okuyamadı ve Gemini anahtarı girilmemiş. Ayarlar\'dan anahtar gir ya da fotoğrafı daha net çek.')); return; }
+      tryApi().then(function(r){ cb.onDone(r); }).catch(function(e){ cb.onErr(e); });
+    });
+  } else if(keys.length){
+    tryApi().then(function(r){ cb.onDone(r); }).catch(function(e){
+      // API tukendiyse ve yerel model varsa son sans olarak dene
+      if(localLLM.engine){
+        tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){ cb.onErr(e); });
+      } else cb.onErr(e);
+    });
+  } else {
+    tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){ cb.onErr(new Error('Gemini anahtarı girilmemiş ve yerel Gemma hazır değil.')); });
+  }
 }
 
 /* ============================ SONUÇLAR ============================ */
@@ -772,7 +876,7 @@ function renderAI(r, att, keys){
       bankNote = '<div class="banknote warn"><b>⚠ Banka cevabı farklı — bankayı esas al:</b><div class="pills">' + bq.correct_answers.map(pillHTML).join('') + '</div></div>';
     }
   } else {
-    bankNote = '<div class="banknote info">ℹ Bu soru bankada yok — cevap Gemini AI\'dan.</div>';
+    bankNote = '<div class="banknote info">ℹ Bu soru bankada yok — cevap ' + (r.src === 'gemma' ? 'cihazındaki Gemma 4 modelinden' : 'Gemini AI\'dan') + '.</div>';
   }
   var optsHTML = (r.options || []).map(function(o){
     var L = (String(o).trim().charAt(0) || '').toUpperCase();
@@ -780,7 +884,9 @@ function renderAI(r, att, keys){
     return '<div class="opt' + (sel ? ' sel' : '') + '">' + esc(o) + '</div>';
   }).join('');
   var meta = '';
-  if(att){
+  if(r.src === 'gemma'){
+    meta = '<div class="model-tag">🧠 Gemma 4 E2B · cihazında çalıştı — kotasız, internetsiz</div>';
+  } else if(att){
     meta = '<div class="model-tag">⚡ ' + esc(shortModel(att.model)) + ' · Anahtar ' + (keys.indexOf(att.key) + 1) + ' cevapladı</div>';
   }
   var conf = Math.max(0, Math.min(1, Number(r.confidence) || 0));
@@ -829,10 +935,347 @@ function resetAll(){
   frozen.removeAttribute('src');
   if(stream){
     try { video.play().catch(function(){}); } catch(e){}   // donuk kalması kaldırıldı
+    if(live.on && !live.timer){ live.lastSig = null; live.stableCount = 0; live.timer = setInterval(liveTick, 2500); }
   } else if(currentTab === 'camera'){
     startCam();
   }
 }
+
+/* ============================ YEREL GEMMA (LiteRT-LM) ============================ */
+/* Gemma 4 E2B modeli cihazda, WebGPU uzerinde calisir. Indirilen ~1,9 GB model
+   Origin Private File System (OPFS) icinde cache'lenir; bir kez indirilir. */
+var localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
+var GEMMA_URL = 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-web.litertlm';
+var GEMMA_SIZE = 2008432640; // byte — ilerleme yuzdesi icin
+
+function gemmaUI(state, statusHTML){
+  var badge = $('#gemmaBadge'), st = $('#gemmaStatus'), dl = $('#dlBar');
+  var map = {
+    off:   ['KAPALI', ''],
+    ok:    ['✓ HAZIR', 'ok'],
+    err:   ['HATA', 'err'],
+    busy:  ['YÜKLENİYOR…', '']
+  };
+  var m = map[state] || map.off;
+  badge.textContent = m[0];
+  badge.className = 'badge' + (m[1] ? ' ' + m[1] : '');
+  if(statusHTML != null) st.innerHTML = statusHTML;
+  return { badge: badge, st: st, dl: dl };
+}
+function gemmaProgress(pct, txt){
+  var bar = $('#dlBar'), fill = $('#dlFill');
+  bar.hidden = false;
+  fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  if(txt) gemmaUI('busy', txt);
+}
+async function gemmaLoad(){
+  if(localLLM.loaded || localLLM.busy) return;
+  if(!(navigator.gpu)){
+    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir. iPhone 17 Pro Max zaten destekliyor — Safari ile aç.');
+    return;
+  }
+  localLLM.busy = true;
+  try {
+    var mod = await import('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm');
+    // wasm runtime otomatik olarak DEFAULT_WASM_PATH (jsdelivr) uzerinden yuklenir
+    gemmaUI('busy', '<b>Çalışma zamanı hazırlanıyor…</b>');
+    // Model cache'i: OPFS (Origin Private File System) icinde tek dosya.
+    // Bir kez indirilir; sonraki acilislarda indirmeden cihazdan okunur.
+    var modelData = null;
+    var fh = null;
+    try {
+      var root = await navigator.storage.getDirectory();
+      fh = await root.getFileHandle('gemma4-e2b.litertlm', { create: false });
+      var f = await fh.getFile();
+      if(f.size > 1000000000){ // > 1 GB — tam indirilmis kabul et
+        modelData = f;
+        gemmaUI('busy', '<b>Model cihazdan yükleniyor…</b> (' + (f.size/1048576).toFixed(0) + ' MB — indirme yok)');
+      }
+    } catch(e){ /* ilk kurulum — indirilecek */ }
+    if(!modelData){
+      // Indir ve OPFS'e kaydet — ilerleme cubugu ile
+      var writable = null;
+      try {
+        var root2 = await navigator.storage.getDirectory();
+        var fh2 = await root2.getFileHandle('gemma4-e2b.litertlm', { create: true });
+        writable = await fh2.createWritable();
+      } catch(e){ /* OPFS yoksa sadece bellekte tut */ }
+      modelData = await new Promise(function(resolve, reject){
+        fetch(GEMMA_URL).then(function(res){
+          if(!res.ok){ reject(new Error('İndirme başarısız (HTTP ' + res.status + ')')); return; }
+          var total = GEMMA_SIZE, got = 0, lastPct = -1;
+          var reader = res.body.getReader();
+          (function pump(){
+            reader.read().then(function(r){
+              if(r.done){
+                gemmaProgress(100, '<b>İndirme tamam — model başlatılıyor…</b> (ilk açılış 20-60 sn sürebilir)');
+                resolve(null); // blob yerine stream bitti; asagida dosyadan okunacak
+                return;
+              }
+              if(writable) writable.write(r.value).catch(function(){});
+              got += r.value.length;
+              var pct = total ? Math.floor(got / total * 100) : 0;
+              if(pct !== lastPct && pct % 2 === 0){
+                lastPct = pct;
+                gemmaProgress(pct, '<b>Model indiriliyor… %' + pct + '</b> (' + (got/1048576).toFixed(0) + ' / ' + (total/1048576).toFixed(0) + ' MB) — bir kez iner, sonra internetsiz çalışır. Wi-Fi ile kal.');
+              }
+              pump();
+            }).catch(reject);
+          })();
+        }).catch(reject);
+      });
+      if(writable){ await writable.close(); }
+      // Indirilen dosyayi OPFS'ten oku
+      if(!modelData){
+        var root3 = await navigator.storage.getDirectory();
+        var fh3 = await root3.getFileHandle('gemma4-e2b.litertlm', { create: false });
+        modelData = await fh3.getFile();
+        if(modelData.size < 1000000000) throw new Error('İndirme tamamlanamadı — tekrar dene');
+      }
+    }
+    var engine = await mod.Engine.create({
+      model: modelData,
+      mainExecutorSettings: { maxNumTokens: 4096 }
+    });
+    var conv = await engine.createConversation({
+      preface: { messages: [ { role: 'user', content: SYS } ] },
+      sessionConfig: { visionModalityEnabled: true }
+    });
+    localLLM.engine = engine;
+    localLLM.conv = conv;
+    localLLM.loaded = true;
+    $('#dlBar').hidden = true;
+    $('#gemmaDel').hidden = false;
+    gemmaUI('ok', '<b>✓ Gemma 4 E2B hazır — cihazında çalışıyor.</b> Artık anahtar bitse de soru cevaplanır (limitsiz, internetsiz). Gemini anahtarı varsa önce o denenir, bitince otomatik Gemma devralır.');
+    toast('🧠 Yerel Gemma hazır — limitsiz mod aktif');
+  } catch(err){
+    var msg = String((err && err.message) || err);
+    var hint = /Array buffer|memory|allocat/i.test(msg) ? ' — model bu cihazın belleğine sığmadı. Diğer sekmeleri kapatıp tekrar dene.'
+      : /fetch|network|Failed to fetch/i.test(msg) ? ' — indirme kesildi, Wi-Fi ile tekrar dene.'
+      : /WebGPU|gpu/i.test(msg) ? ' — WebGPU başlatılamadı; Safari 26+ veya güncel Chrome kullan.'
+      : '';
+    gemmaUI('err', '<b style="color:#f3b1b1">Yüklenemedi:</b> ' + esc(msg).slice(0, 180) + hint);
+  } finally {
+    localLLM.busy = false;
+  }
+}
+async function localAsk(b64, text){
+  if(!localLLM.loaded || !localLLM.conv) return null;
+  if(localLLM.busy) return null;
+  localLLM.busy = true;
+  try {
+    var content = [];
+    if(b64){
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for(var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      content.push({ type: 'image', data: bytes });
+    }
+    content.push({ type: 'text', text: (text ? text + '\n\n' : '') + 'Read the exam question and answer it. Reply with the JSON object only.' });
+    var res = await localLLM.conv.sendMessage({ role: 'user', content: content });
+    var out = '';
+    if(res && Array.isArray(res.content)) out = res.content.map(function(p){ return p.text || ''; }).join('');
+    else if(res && typeof res.content === 'string') out = res.content;
+    var r = parseLoose(out);
+    if(!r || r.found === false) return null;
+    return r;
+  } catch(e){
+    return null;
+  } finally {
+    localLLM.busy = false;
+  }
+}
+$('#gemmaBtn').addEventListener('click', gemmaLoad);
+$('#gemmaDel').addEventListener('click', async function(){
+  if(!confirm('Yerel Gemma modeli cihazdan silinsin mi? (Tekrar kullanmak için yeniden indirilir)')) return;
+  try {
+    if(localLLM.engine){ try { await localLLM.engine.delete(); } catch(e){} }
+    var root = await navigator.storage.getDirectory();
+    await root.removeEntry('gemma4-e2b.litertlm');
+  } catch(e){}
+  localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
+  $('#gemmaDel').hidden = true;
+  $('#dlBar').hidden = true;
+  gemmaUI('off', 'Durum: henüz yüklenmedi.');
+  toast('Yerel model silindi');
+});
+
+/* ============================ OCR (tesseract.js) ============================ */
+/* Canli modda her kareyi API'ye gondermek pahali; once OCR ile metni oku,
+   bankada varsa aninda cevapla. Bankada yoksa AI kaskadina gider. */
+var tessWorker = null, tessBusy = false;
+async function ocrImage(b64){
+  if(tessBusy) return null;
+  tessBusy = true;
+  try {
+    if(!tessWorker){
+      var T = await import('https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/+esm');
+      tessWorker = await T.createWorker('eng', 1, {
+        workerBlobURL: false,
+        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
+        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0',
+        langPath: 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int'
+      });
+    }
+    var out = await tessWorker.recognize('data:image/jpeg;base64,' + b64);
+    return (out && out.data && out.data.text) || '';
+  } catch(e){
+    return null;
+  } finally {
+    tessBusy = false;
+  }
+}
+
+/* ============================ CANLI OKUMA MODU ============================ */
+/* Kamera acik kalir; 2,5 sn'de bir kare alinir. Kare farki buyukse yeni soru
+   demektir -> OCR + banka eslestirmesi -> bankada yoksa AI'a gider.
+   Cevap kamera goruntusunun uzerine buyuk harf olarak yazilir. */
+var live = { on: false, timer: null, busy: false, lastSig: null, answering: false, lastQKey: null, stableCount: 0, lastCandidate: null };
+var liveSwitch = $('#liveSwitch'), liveBadge = $('#liveBadge'), liveAnswer = $('#liveAnswer');
+
+function liveSetAnswer(letters, sub){
+  liveAnswer.hidden = false;
+  liveAnswer.querySelector('.L').textContent = letters;
+  liveAnswer.querySelector('.sub').textContent = sub || '';
+  liveAnswer.classList.remove('think');
+}
+function liveSetThinking(sub){
+  liveAnswer.hidden = false;
+  liveAnswer.querySelector('.L').textContent = '…';
+  liveAnswer.querySelector('.sub').textContent = sub || 'okunuyor';
+  liveAnswer.classList.add('think');
+}
+function liveHideAnswer(){
+  liveAnswer.hidden = true;
+  liveAnswer.classList.remove('think');
+}
+function frameSignature(){
+  // 48x64 kucuk gri kare - mean & hamming benzerligi icin bit dizisi
+  var w = video.videoWidth, h = video.videoHeight;
+  if(!w || !h) return null;
+  var cv = document.createElement('canvas');
+  cv.width = 48; cv.height = 64;
+  var ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(video, 0, 0, 48, 64);
+  var d;
+  try { d = ctx.getImageData(0, 0, 48, 64).data; } catch(e){ return null; }
+  var grays = new Float32Array(48 * 64);
+  var sum = 0;
+  for(var i = 0; i < 48 * 64; i++){
+    var g = (d[i*4] + d[i*4+1] + d[i*4+2]) / 3;
+    grays[i] = g; sum += g;
+  }
+  var mean = sum / (48 * 64);
+  var bits = new Uint8Array(48 * 64);
+  for(i = 0; i < 48 * 64; i++) bits[i] = grays[i] > mean ? 1 : 0;
+  return { bits: bits, mean: mean, mean2: 0, grays: grays };
+}
+function sigDistance(a, b){
+  var n = Math.min(a.bits.length, b.bits.length), dist = 0;
+  for(var i = 0; i < n; i++) if(a.bits[i] !== b.bits[i]) dist++;
+  return dist / n;
+}
+function liveTick(){
+  if(!live.on || live.busy) return;
+  live.busy = true;
+  setTimeout(function(){
+    try {
+      var sig = frameSignature();
+      if(!sig){ live.busy = false; return; }
+      if(live.lastSig){
+        var dist = sigDistance(sig, live.lastSig);
+        live.lastSig = sig;
+        if(dist < 0.045){
+          // Goruntu stabil — ayni soru hala orada.
+          live.stableCount++;
+          // Stabil ve henuz cevaplanmamis bir soru: 1 kez tetikle (cevabin ardindan answered kilidi)
+          if(live.stableCount >= 2 && !live.answering && !live.answered){
+            live.answered = true;
+            var du = freezeFrame();
+            if(du) liveProcess(du.split(',')[1]);
+          }
+        } else {
+          // Kare buyuk olcude degisti -> yeni soru / kamera hareketi: durumu sifirla
+          live.stableCount = 0;
+          live.answered = false;
+          liveHideAnswer();
+        }
+      } else {
+        live.lastSig = sig;
+      }
+    } catch(e){}
+    live.busy = false;
+  }, 30);
+}
+async function liveProcess(b64){
+  if(live.answering) return;
+  live.answering = true;
+  liveSetThinking('soru okunuyor…');
+  try {
+    // 1) OCR ile metni oku (ucretsiz, kotasiz) — hata verirse bos metinle devam
+    var text = (await ocrImage(b64)) || '';
+    // 2) Bankada ara — varsa aninda cevapla (AI'a hic gitmez)
+    if(text){
+      var m = matchBank(text, 1, 0.42);
+      if(m.length){
+        var lbl = bankLabel(m[0].q);
+        liveSetAnswer(lbl, 'bankadan · %' + Math.round(m[0].s * 100) + ' eşleşme');
+        if(navigator.vibrate) navigator.vibrate(30);
+        return;
+      }
+    }
+    // 3) Bankada yok — AI kaskadi (once yerel Gemma, sonra Gemini anahtarlari)
+    askAI(b64, null, {
+      onProgress: function(t){ liveSetThinking('AI cevaplıyor…'); },
+      onDone: function(r){
+        var letters = String(r && r.answer || '?').toUpperCase().replace(/[^A-Z]/g, '') || '?';
+        liveSetAnswer(letters, r && r.src === 'gemma' ? 'cihazındaki Gemma' : 'Gemini AI');
+        if(navigator.vibrate) navigator.vibrate(30);
+      },
+      onErr: function(e){
+        liveSetAnswer('!', String(e && e.message || 'hata').slice(0, 60));
+      }
+    });
+  } finally {
+    live.answering = false;
+  }
+}
+function bankLabel(bq){
+  // Banka cevabi tam metin olur; kamera overlay'inde kisaltma uret
+  var ans = (bq.correct_answers || []);
+  if(!ans.length) return '?';
+  if(ans.length > 1) return ans.length + '✓';
+  var words = ans[0].split(/\s+/);
+  return (words.length > 1 ? words[0] + ' ' + words[1] : words[0]).slice(0, 16);
+}
+function liveStart(){
+  if(!stream){ startCam(); }
+  if(!stream) return;
+  live.on = true;
+  live.lastSig = null;
+  live.stableCount = 0;
+  live.answered = false;
+  liveHideAnswer();
+  liveSwitch.classList.add('on');
+  liveSwitch.setAttribute('aria-checked', 'true');
+  liveBadge.hidden = false;
+  if(!live.timer){ live.timer = setInterval(liveTick, 2500); }
+  if(navigator.wakeLock && navigator.wakeLock.request){
+    navigator.wakeLock.request('screen').then(function(wl){ live.wakeLock = wl; }).catch(function(){});
+  }
+  toast('🔴 Canlı okuma açık — soruyu kameraya tut, cevap ekranda belirecek');
+}
+function liveStop(){
+  live.on = false;
+  if(live.timer){ clearInterval(live.timer); live.timer = null; }
+  if(live.wakeLock){ try { live.wakeLock.release(); } catch(e){} live.wakeLock = null; }
+  liveSwitch.classList.remove('on');
+  liveSwitch.setAttribute('aria-checked', 'false');
+  liveBadge.hidden = true;
+  liveHideAnswer();
+  toast('Canlı okuma kapatıldı');
+}
+liveSwitch.addEventListener('click', function(){ live.on ? liveStop() : liveStart(); });
 
 /* ============================ BANKA LİSTESİ ============================ */
 function renderBank(filter){
@@ -994,6 +1437,9 @@ function loadModels(){
   $('#bankchip').textContent = '📚 ' + BANK.length;
   renderBank('');
   loadModels();
+  gemmaUI('off', navigator.gpu
+    ? 'Durum: henüz yüklenmedi. "İndir ve Cihazda Çalıştır" ile bir kez indir (~1,9 GB), sonra limitsiz kullan.'
+    : 'Durum: bu tarayıcıda WebGPU yok — iPhone\'da Safari (iOS 26+) veya güncel Chrome ile aç.');
   btnShot.addEventListener('click', capture);
   if('serviceWorker' in navigator && location.protocol === 'https:'){
     navigator.serviceWorker.register('./sw.js').catch(function(){});

@@ -1,7 +1,8 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v5
-// v5: model kaskadi guncellendi (Gemini 3.1 Pro / 3.8 / 3.6 Flash), dusunme-parca
-//     (thought) destegi, sonuc kartina otomatik kaydirma, kamera donuk kare duzeltmesi.
-var CACHE = 'dp600ai-2026.12.09-v5';
+// DP-600 AI Asistan service worker - 2026.12.09 v6
+// v6: canli okuma modu, yerel Gemma 4 (LiteRT-LM), OCR ile banka eslestirmesi.
+//     CDN istekleri (jsdelivr, huggingface, googleapis) cross-origin oldugu icin
+//     sw kapsami disindadir — otomatik olarak dokunulmaz.
+var CACHE = 'dp600ai-2026.12.09-v6';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
