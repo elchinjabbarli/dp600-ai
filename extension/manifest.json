@@ -1,0 +1,14 @@
+{
+ "manifest_version": 3,
+ "name": "DP-600 Mini AI",
+ "version": "1.0.0",
+ "description": "DP-600 (Fabric Analytics Engineer) sayfalarındaki soruları tanıyıp anında cevaplar",
+ "permissions": [
+  "activeTab",
+  "scripting"
+ ],
+ "action": {
+  "default_title": "DP-600 Mini AI",
+  "default_popup": "popup.html"
+ }
+}
