@@ -125,6 +125,7 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   border-radius:12px;padding:8px 12px;font-size:13px;font-weight:600;
 }
 .conf{margin:12px 0 2px}
+.model-tag{margin-top:10px;font-size:11.5px;color:var(--mut);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:inline-block;letter-spacing:.3px}
 .conf-bar{height:7px;border-radius:99px;background:var(--card2);overflow:hidden;border:1px solid var(--line)}
 .conf-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));border-radius:99px}
 .conf span{display:block;font-size:11.5px;color:var(--mut);margin-top:5px}
@@ -534,7 +535,7 @@ function parseLoose(t){
   try { return JSON.parse(t); } catch(e) { return null; }
 }
 function keyState(k){
-  if(!session.keys[k]) session.keys[k] = { dead:false, reason:0, until:0, modelBlocked:{} };
+  if(!session.keys[k]) session.keys[k] = { dead:false, reason:0, modelBlocked:{}, modelUntil:{} };
   return session.keys[k];
 }
 function noteAttemptFail(key, model, e){
@@ -545,9 +546,9 @@ function noteAttemptFail(key, model, e){
   else if(status === 403 || status === 401){ s.dead = true; s.reason = 403; }
   else if(status === 404){ s.modelBlocked[model] = true; }
   else if(status === 429){
-    if(/billing|paid|tier|not available/i.test(msg)) s.modelBlocked[model] = true;
-    else if(/day|daily/i.test(msg)){ s.dead = true; s.reason = 429; }
-    else s.until = Date.now() + 45000;
+    if(/only available|not available|free tier|paid tier|billing tier|requires a paid/i.test(msg)) s.modelBlocked[model] = true;
+    else if(/day|daily|per day/i.test(msg)){ s.dead = true; s.reason = 429; }
+    else s.modelUntil[model] = Date.now() + 45000;
     if(session.sticky && session.sticky.key === key) session.sticky = null;
   }
   else if(status === 400 && /api key|invalid/i.test(msg)){ s.dead = true; s.reason = 403; }
@@ -637,7 +638,8 @@ function runAI(b64, text){
     var a = attempts[i++];
     var s = keyState(a.key);
     if(s.dead) return next();
-    if(s.until && Date.now() < s.until) return next();
+    var mu = s.modelUntil && s.modelUntil[a.model];
+    if(mu && Date.now() < mu) return next();
     if(s.modelBlocked[a.model]) return next();
     var disc = session.discovered[a.key];
     if(disc && disc.length && disc.indexOf(a.model) < 0) return next();
@@ -647,7 +649,7 @@ function runAI(b64, text){
       session.sticky = a;
       busy = false;
       showLoading(false);
-      renderAI(r);
+      renderAI(r, a, keys);
     }).catch(function(e){
       noteAttemptFail(a.key, a.model, e || {});
       next();
@@ -666,7 +668,7 @@ function answersAgree(r, bq){
     return rts.some(function(ra){ return sim(toks(ra), bt) >= 0.45; });
   });
 }
-function renderAI(r){
+function renderAI(r, att, keys){
   var box = $('#result');
   if(!r || r.found === false){
     box.innerHTML = '<div class="card err"><h3>Soru bulunamadı</h3><p>Fotoğrafta net bir sınav sorusu göremedim. Daha yakın çek, ışığı arttır ya da soruyu yazarak sor.</p><div class="err-actions"><button class="btn primary" id="btnNew">↺ Tekrar Çek</button></div></div>';
@@ -691,11 +693,16 @@ function renderAI(r){
     var sel = letters.indexOf(L) >= 0;
     return '<div class="opt' + (sel ? ' sel' : '') + '">' + esc(o) + '</div>';
   }).join('');
+  var meta = '';
+  if(att){
+    meta = '<div class="model-tag">⚡ ' + esc(shortModel(att.model)) + ' · Anahtar ' + (keys.indexOf(att.key) + 1) + ' cevapladı</div>';
+  }
   var conf = Math.max(0, Math.min(1, Number(r.confidence) || 0));
   box.innerHTML =
     '<div class="card res">' +
       '<div class="res-kicker">DOĞRU CEVAP</div>' +
       '<div class="res-letters">' + (letters.length ? letters.map(function(l){ return '<span class="big">' + l + '</span>'; }).join('') : '<span class="big">?</span>') + '</div>' +
+      meta +
       ((r.answer_texts && r.answer_texts.length) ? '<div class="pills">' + r.answer_texts.map(pillHTML).join('') + '</div>' : '') +
       '<div class="conf"><div class="conf-bar"><i style="width:' + Math.round(conf * 100) + '%"></i></div><span>Güven: ' + Math.round(conf * 100) + '%</span></div>' +
       ((r.question_text) ? '<details class="qd"><summary>AI\'nin okuduğu soru ve seçenekler</summary><div class="qtext">' + esc(r.question_text) + '</div><div class="opts">' + optsHTML + '</div></details>' : '') +
@@ -803,7 +810,7 @@ function testOneKey(k){
         return { key: k, ok: false, err: apiError(res.status, d && d.error && d.error.message).message, models: [] };
       });
     }
-    return fetch(API_BASE + 'models?pageSize=100', { headers: { 'x-goog-api-key': k } })
+    return fetch(API_BASE + 'models?pageSize=1000', { headers: { 'x-goog-api-key': k } })
       .then(function(r){ return r.ok ? r.json() : null; })
       .catch(function(){ return null; })
       .then(function(d){
@@ -847,7 +854,7 @@ function loadModels(){
   fillModels(null);
   var ks = getKeys();
   if(!ks.length) return;
-  fetch(API_BASE + 'models?pageSize=100', { headers: { 'x-goog-api-key': ks[0] } })
+  fetch(API_BASE + 'models?pageSize=1000', { headers: { 'x-goog-api-key': ks[0] } })
     .then(function(res){ return res.ok ? res.json() : null; })
     .then(function(d){
       if(!d || !d.models) return;
