@@ -332,7 +332,7 @@ select{
 
   <!-- ============ AYARLAR ============ -->
   <section class="tab" id="tab-settings">
-    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v10 · <span id="swVer">—</span></span></h2>
+    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v11 · <span id="swVer">—</span></span></h2>
 
     <label class="lbl" for="keysArea">Gemini API Anahtarların — her satıra bir tane (4-5 Gmail hesabı)</label>
     <textarea id="keysArea" class="keysarea" rows="5" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…&#10;AIza…   ← 3. hesap" spellcheck="false"></textarea>
@@ -349,10 +349,18 @@ select{
     <label class="lbl">Yerel Gemma — cihazda çalışan, limitsiz model 🆓</label>
     <div class="gemma-panel" id="gemmaPanel">
       <div class="gemma-head"><span class="g-ico">🧠</span><b>Gemma 4 E2B (Google)</b><span class="badge" id="gemmaBadge">KAPALI</span></div>
-      <div class="gemma-desc">Model telefonuna <b>bir kez (~1,9 GB)</b> indirilir, sonra tamamen cihazında çalışır —
+      <div class="gemma-desc">Model telefonuna <b>bir kez (~2,3 GB)</b> indirilir, sonra tamamen cihazında çalışır —
       <b>internet, anahtar ve kota gerekmez, limitsizdir</b>. Soru fotoğrafını okuyup cevabı bulur.
       iPhone 17 ve yeni Android'lerde (WebGPU) hızlı çalışır.</div>
       <div class="gemma-status" id="gemmaStatus">Durum: henüz yüklenmedi.</div>
+      <div style="margin:8px 0 4px">
+        <label class="lbl" for="engineMode" style="margin:0">Motor modu</label>
+        <select id="engineMode" style="margin-top:4px;width:100%;padding:8px;border-radius:8px;border:1px solid #3a3f4b;background:#232833;color:#e8eaf0">
+          <option value="gpu">⚡ GPU (WebGPU) — en hızlı</option>
+          <option value="cpu">🐢 Düşük bellek (CPU) — yavaş ama sekmeler kapanmaz</option>
+        </select>
+        <div id="engineModeNote" style="font-size:12px;opacity:.7;margin-top:4px"></div>
+      </div>
       <div class="dl-bar" id="dlBar" hidden><i id="dlFill"></i></div>
       <div class="gemma-actions">
         <button class="btn primary" id="gemmaBtn">⬇️ İndir ve Cihazda Çalıştır</button>
@@ -972,7 +980,32 @@ function resetAll(){
 /* Gemma 4 E2B modeli cihazda, WebGPU uzerinde calisir. Indirilen ~2,2 GB model
    Origin Private File System (OPFS) icinde cache'lenir; bir kez indirilir.
    Web icin ozel dosya: gemma-4-E2B-it-gpu.litertlm (HF model kartinda belirtilmis). */
-var localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
+var localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0, mode: null };
+// Motor modu ('gpu' | 'cpu'). Kullanici tercihi localStorage'da; motor-asaması
+// COKME tespit edilirse otomatik 'cpu' yazilir (bir dahaki deneme düşük bellekle
+// kurulur — WebGPU'ya 2,3GB kopyalama adimi tamamen atlanir).
+function gemmaEngineMode(){ return localStorage.getItem('dp600_engine_mode') || 'gpu'; }
+function gemmaSetMode(m){
+  localStorage.setItem('dp600_engine_mode', m);
+  if(localLLM.loaded && localLLM.mode !== m){
+    // motor calisirken modu degistirildi — yeniden kur
+    localLLM.loaded = false;
+    localLLM.conv = null;
+    try { if(localLLM.engine) localLLM.engine.delete(); } catch(e){}
+    localLLM.engine = null;
+    gemmaLoad();
+  } else {
+    renderEngineModeUI();
+  }
+}
+function renderEngineModeUI(){
+  var sel = $('#engineMode');
+  if(sel) sel.value = gemmaEngineMode();
+  var note = $('#engineModeNote');
+  if(note) note.textContent = gemmaEngineMode() === 'cpu'
+    ? 'Düşük bellek (CPU): sekmelerin kapanmadığı güvenli mod. Daha yavaş cevap verir (5-15x). WebGPU bellek kopyası yapılmaz.'
+    : 'GPU (WebGPU): en hızlı mod. Model kuruluşunda WebGPU belleğine ~1,8 GB kopya ister — sekmeler kapandıysa bu mod yüzündendir, CPU seç.';
+}
 // gemmaBusy: indirme/motor kurulumu SIRASINDA sw controllerchange reload
 // korumasi icin. gemmaLoad/gemmaDownloadToOPFS girisinde acilir, cikisinda kapanir.
 function gemmaBusyOn(){ window.__gemmaBusy = true; }
@@ -1029,8 +1062,12 @@ function flightCrashReport(){
   } catch(e){ return null; }
 }
 function crashHTML(crash){
+  var engineCrash = /^engine:(?!conversation-ready)/.test(crash.step);
   return '<b>⚡ Önceki deneme bu adımda kesildi</b> (sayfa ' + crash.secsAgo + ' sn önce kapandı): <code>' + esc(crash.step) + '</code>' +
-    '<div style="opacity:.7;margin:4px 0;font-size:12px">' + esc(crash.seq) + '</div>';
+    '<div style="opacity:.7;margin:4px 0;font-size:12px">' + esc(crash.seq) + '</div>' +
+    (engineCrash
+      ? '<div style="margin:4px 0">MOTOR AŞAMASI: model WebGPU belleğine kopyalanırken telefon belleği yetmemiş — sekmeyi işletim sistemi kapatmış. <b>Bir dahaki deneme otomatik düşük bellek (CPU) modunda kurulur</b> (yeniden indirme yok, aynı dosya).</div>'
+      : '');
 }
 async function opfsModelFile(){
   // OPFS'teki model dosyasini dondurur. Tam+isaretli ise File, yarim ise
@@ -1097,23 +1134,40 @@ async function gemmaDownloadToOPFS(){
   if(f.size !== GEMMA_SIZE) throw new Error('İndirme tamamlanamadı (' + (f.size/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — tekrar dene, kaldığı yerden devam eder');
   return f;
 }
-async function gemmaStartEngine(modelFile){
-  // Once eski motoru tamamen yok et — yoksa WebGPU bellekleri serbest kalmaz
+async function gemmaStartEngine(modelFile, mode){
+  // mode: 'cpu' | 'gpu' (varsayilan). CPU modu WebGPU'yu HIC kullanmaz:
+  // model ağırlıkları memory-map ile ~0,8 GB bellekle okunur. GPU modu
+  // WebGPU'ya ~1,8 GB kopya ister — iPhone bu noktada sekmeyi kapatiyordu
+  // (kara kutu tanisi: 'engine:module-imported' sonrasi olum).
+  // onceki motoru tamamen yok et — yoksa WebGPU bellekleri serbest kalmaz
   // ve retry'da tarayici sekmesi coker ("site kapaniyor" sorunu).
   if(localLLM.engine){
     try { await localLLM.engine.delete(); } catch(e){}
     localLLM.engine = null; localLLM.conv = null; localLLM.loaded = false;
   }
-  flightLog('engine:start', 'Motor hazırlanıyor… (ilk açılış 30-90 sn, ekran açık kalsın)');
-  gemmaUI('busy', '<b>Motor hazırlanıyor…</b> (ilk açılış 30-90 sn sürebilir, ekran açık kalsın)');
+  var useCpu = (mode === 'cpu' || gemmaEngineMode() === 'cpu');
+  flightLog('engine:start' + (useCpu ? ':cpu' : ':gpu'), useCpu ? 'düşük bellek (CPU) modu' : 'WebGPU modu');
+  gemmaUI('busy', useCpu
+    ? '<b>Motor kuruluyor — düşük bellek (CPU) modu.</b> Daha yavaş ama az bellekle çalışır (gerekirse GPU moduna dönebilirsin). 1-3 dk sürebilir, ekran açık kalsın.'
+    : '<b>Motor hazırlanıyor…</b> (ilk açılış 30-90 sn sürebilir, ekran açık kalsın)');
   var mod = await import('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm');
-  flightLog('engine:module-imported', 'Motor kütüphanesi alındı, WebGPU başlatılıyor…');
-  var engine = await mod.Engine.create({
+  flightLog('engine:module-imported', 'kütüphane alındı, motor kuruluyor' + (useCpu ? ' (CPU)' : ' (WebGPU)'));
+  var settings = {
     model: modelFile,
-    mainExecutorSettings: { maxNumTokens: 1024 }   // 2048→1024: iPhone bellek
-    // limitini asmamak icin KV cache'i yariya indir (2,3GB model zaten agir)
-  });
-  flightLog('engine:created', 'Motor WebGPU üzerinde kuruldu, konuşma başlatılıyor…');
+    mainExecutorSettings: {
+      maxNumTokens: 1024   // 2048→1024: KV cache bellek yariya indi
+    }
+  };
+  if(useCpu){
+    // WebGPU bellek yuklemesini tamamen atla: backend CPU'da calisir,
+    // ağırlıklar mmap'le okunur (model karti: text-only ~0,8 GB).
+    settings.backend = mod.Backend.CPU;
+    settings.mainExecutorSettings.backendConfig = {
+      number_of_threads: Math.min(4, (navigator.hardwareConcurrency || 4))
+    };
+  }
+  var engine = await mod.Engine.create(settings);
+  flightLog('engine:created', 'motor kuruldu' + (useCpu ? ' (CPU)' : '') + ', konuşma başlatılıyor…');
   // Sistem talimati preface olarak verilir (kalici, cevabi kirletmez)
   var conv = await engine.createConversation({
     preface: { messages: [ { role: 'system', content: SYS } ] },
@@ -1123,17 +1177,19 @@ async function gemmaStartEngine(modelFile){
   localLLM.engine = engine;
   localLLM.conv = conv;
   localLLM.loaded = true;
+  localLLM.mode = useCpu ? 'cpu' : 'gpu';
+  localStorage.removeItem('dp600_flight');   // basarili ucus — kayit temizle
   $('#dlBar').hidden = true;
   $('#gemmaDel').hidden = false;
   $('#gemmaBtn').textContent = '🔄 Yeniden Başlat';
-  localStorage.removeItem('dp600_flight');   // basarili ucus — kayit temizle
-  gemmaUI('ok', '<b>✓ Gemma 4 E2B hazır — cihazında çalışıyor.</b> Anahtar bitse de soru cevaplanır (limitsiz, internetsiz). Gemini anahtarı varsa önce o denenir, bitince otomatik Gemma devralır.');
-  toast('🧠 Yerel Gemma hazır — limitsiz mod aktif');
+  gemmaUI('ok', '<b>✓ Gemma 4 E2B hazır — cihazında çalışıyor</b>' + (useCpu ? ' (düşük bellek/CPU modu — daha yavaş; Ayarlar\'dan "GPU" seçip yeniden başlatırsan hızlanır)' : '') + '. Anahtar bitse de soru cevaplanır (limitsiz, internetsiz). Gemini anahtarı varsa önce o denenir, bitince otomatik Gemma devralır.');
+  toast('🧠 Yerel Gemma hazır — limitsiz mod aktif' + (useCpu ? ' (düşük bellek modu)' : ''));
 }
 async function gemmaLoad(){
   if(localLLM.loaded || localLLM.busy) return;
-  if(!(navigator.gpu)){
-    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir.');
+  // WebGPU kontrolu sadece GPU modu icin sarttir; CPU modu WebGPU'suz da calisir.
+  if(!(navigator.gpu) && gemmaEngineMode() !== 'cpu'){
+    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir. (Alternatif: Ayarlar → Motor modu → Düşük bellek/CPU)');
     return;
   }
   localLLM.busy = true;
@@ -1632,6 +1688,15 @@ function loadModels(){
   // acilir; kullanici dugmeyle baslatir. Kara kutu varsa onceki cokme raporu
   // gosterilir.
   var crash = flightCrashReport();
+  // MOTOR-ASAMASI OLUMU (kara kutu: engine:* adimindayken sekme kapandi) —
+  // bir dahaki denemede otomatik DUSUK BELLEK (CPU) modu kullan. Bu, WebGPU'ya
+  // 2,3 GB kopyalama adimini tamamen atlar; ayni model dosyasi kullanilir,
+  // yeniden indirme YOK. Kullanici Ayarlar'dan istirse GPU'ya geri donebilir.
+  var engineCrash = crash && /^engine:(?!conversation-ready)/.test(crash.step);
+  if(engineCrash && gemmaEngineMode() !== 'cpu'){
+    localStorage.setItem('dp600_engine_mode', 'cpu');
+    toast('⚙️ Motor bellek sınırını aştı — düşük bellek (CPU) moduna geçildi');
+  }
   opfsModelFile().then(function(f){
     var modelMsg;
     if(f && f.stale){
@@ -1647,7 +1712,7 @@ function loadModels(){
     if(f && !f.partial){
       // Model cihazda TAM — ama otomatik BASLATMA (onceki v9 davranisi iPhone'da
       // sekmeyi cokerteriyordu). Kullaniciya haber ver, dugmeyle baslatsin.
-      modelMsg = '<b>✓ Model cihazda hazır</b> (' + (f.size/1048576).toFixed(0) + ' MB). "Cihazda Çalıştır"a bas — motor 30-90 sn içinde hazır olur (ekran açık kalsın).';
+      modelMsg = '<b>✓ Model cihazda hazır</b> (' + (f.size/1048576).toFixed(0) + ' MB). "Cihazda Çalıştır"a bas — motor ' + (gemmaEngineMode() === 'cpu' ? 'düşük bellek (CPU) modunda, 1-3 dk' : '30-90 sn') + ' içinde hazır olur (ekran açık kalsın).';
       $('#gemmaBtn').textContent = '▶️ Cihazda Çalıştır';
     }
     else if(f && f.partial){
@@ -1663,6 +1728,9 @@ function loadModels(){
   }).catch(function(){
     gemmaUI('off', (crash ? crashHTML(crash) : '') + 'Durum: henüz yüklenmedi.');
   });
+  renderEngineModeUI();
+  var emSel = $('#engineMode');
+  if(emSel) emSel.addEventListener('change', function(){ gemmaSetMode(emSel.value); });
   btnShot.addEventListener('click', capture);
   // hata ayiklama kancasi — testler icin (uretim akisini etkilemez)
   window.__test = {

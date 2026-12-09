@@ -1,10 +1,9 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v10
-// v10: (index.html v10 ile birlikte) sayfa ACILISINDA motor otomatik
-//      baslatma kaldirildi — iPhone bellek limitini asan otomatik WebGPU
-//      yuklemesi sekmeyi kapatıyordu. Motor artik SADECE dugmeyle baslar
-//      + ucus kayitcisi (kara kutu) cokme anini raporlar. SW
-//      controllerchange reload'u indirme sirasinda devre disi.
-var CACHE = 'dp600ai-2026.12.09-v10';
+// DP-600 AI Asistan service worker - 2026.12.09 v11
+// v11: motor-asaması çökmesi kara kutudan tespit edilince otomatik düşük
+//      bellek (CPU) modu — WebGPU'ya 2,3GB kopyalama adımı tamamen atlanır,
+//      aynı model dosyası kullanılır (yeniden indirme yok). Ayarlar'da
+//      GPU/CPU seçici, CPU'da WebGPU zorunluluğu kalkar.
+var CACHE = 'dp600ai-2026.12.09-v11';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
