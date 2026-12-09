@@ -1,8 +1,9 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v6
-// v6: canli okuma modu, yerel Gemma 4 (LiteRT-LM), OCR ile banka eslestirmesi.
-//     CDN istekleri (jsdelivr, huggingface, googleapis) cross-origin oldugu icin
-//     sw kapsami disindadir — otomatik olarak dokunulmaz.
-var CACHE = 'dp600ai-2026.12.09-v6';
+// DP-600 AI Asistan service worker - 2026.12.09 v7
+// v7: OCR dosyalari ayni origin'e tasindi (vendor/) — cross-origin worker hatasi giderildi;
+//     canli okuma duzeltmeleri (kamera bekleme, gen-token), Gemma gpu.litertlm dosyasi,
+//     OPFS otomatik algilama. Vendor wasm'lari buyuk oldugu icin install'da degil
+//     ilk kullanimda cache'lenir (lazy, asagidaki cachePut ile).
+var CACHE = 'dp600ai-2026.12.09-v7';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
@@ -48,7 +49,9 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // 2) Diger dosyalar (ikon, manifest, bank.json): CACHE-FIRST
+  // 2) Diger dosyalar (ikon, manifest, bank.json, vendor wasm/core): CACHE-FIRST
+  //    vendor/ altindaki buyuk wasm dosyalari ilk istekte cache'e yazilir —
+  //    sonraki acilislarda internetsiz erisilir.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;

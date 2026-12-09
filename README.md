@@ -19,10 +19,13 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 - 📷 **Kamera**: soruyu çerçeveleye al, büyük düğmeye bas → 2-5 saniyede cevap (harf + Türkçe açıklama + güven %)
 - 🔴 **Canlı Okuma modu**: kamerayı açık tut, düğmeye basmaya gerek yok — uygulama soruyu kendisi fark eder,
   cevabı **harf olarak kameranın üzerine** yazar; soru değişince otomatik yeniden araştırır (Wake Lock ile ekran açık kalır)
-- 🧠 **Yerel Gemma 4 E2B**: model cihazına bir kez indirilir (~1,9 GB, Wi-Fi ile) ve tamamen telefonda çalışır —
-  **internet, anahtar, kota gerekmez, limitsizdir**. Gemini anahtarı bitince otomatik devralır. iPhone 17 / iOS 26+ (WebGPU) ve güncel Android Chrome destekli.
-- 🔎 **OCR + banka**: canlı modda soru önce cihazda okunur (tesseract.js) ve 50 soruluk doğrulanmış bankayla
-  karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap
+- 🧠 **Yerel Gemma 4 E2B**: model cihazına bir kez indirilir (~2,2 GB, Wi-Fi ile) ve tamamen telefonda çalışır —
+  **internet, anahtar, kota gerekmez, limitsizdir**. Gemini anahtarı bitince otomatik devralır.
+  Uygulama açılırken model cihazdaysa otomatik başlar (yeniden indirme istemez).
+  iPhone 17 / iOS 26+ (WebGPU) ve güncel Android Chrome destekli.
+- 🔎 **OCR + banka**: canlı modda soru önce cihazda okunur (tesseract.js, aynı-origin vendor dosyaları)
+  ve 50 soruluk doğrulanmış bankayla karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap.
+  OCR metni ayrıca yerel Gemma'ya da gönderilir (fotoğraf yerine) — daha az bellek, daha hızlı cevap
 - 🔦 Fener, 🖼️ galeriden fotoğraf, 💬 yazarak sorma
 - 📚 50 soruluk doğrulanmış banka (arama + gerekçeler; internetsiz çalışır)
 - 🔑 **Çoklu anahtar**: 4-5 Gmail hesabının API anahtarını gir — kredisi/kotası biten otomatik atlanır, sıradakine geçilir
@@ -50,6 +53,7 @@ Alternatif: Her Gmail hesabınla ayrı anahtar alıp hepsini Ayarlar'a gir — k
 - `index.html` — uygulama (banka gömülü, tek dosya)
 - `bank.json` — soru bankası (toplayıcı çıktısıyla güncellenir)
 - `sw.js` — çevrimdışı cache (PWA)
+- `vendor/` — OCR motoru (tesseract.js worker + wasm + İngilizce dil verisi; aynı-origin servis edilir)
 - `extension/` — Chrome eklentisi (Learn sayfasını DOM'dan tarar; tamamen çevrimdışı çalışır)
 
 ## Kurulum (kendi hesabına)
