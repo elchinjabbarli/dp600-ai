@@ -149,6 +149,10 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   background:linear-gradient(135deg,var(--acc2),var(--acc));border:none;color:#fff;
   box-shadow:0 6px 20px rgba(16,185,129,.3);
 }
+.mini-btn{
+  border:1px solid var(--line);background:var(--card);color:var(--text);
+  border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;
+}
 .textask .btn{margin-top:10px}
 
 /* ---------- SONUÇ KARTLARI ---------- */
@@ -993,31 +997,87 @@ function gemmaProgress(pct, txt){
   if(txt) gemmaUI('busy', txt);
 }
 async function opfsModelFile(){
-  // OPFS'teki model dosyasini dondurur; yoksa null.
+  // OPFS'teki model dosyasini dondurur. Tam+isaretli ise File, yarim ise
+  // {partial}, ESKI bozuk indirme ise {stale}.
+  // Isaret ('dp600_gemma_v2') sirali-yazim kodu indirmeyi TAMAMLAYINCA
+  // yazilir. Eski surumun fire-and-forget yazmasiyle inmis dosya tam boyutta
+  // gorunebilir ama icerigi bozuktur -> 'stale' doner, cagiran siler.
   try {
     var root = await navigator.storage.getDirectory();
     var fh = await root.getFileHandle(GEMMA_FILE, { create: false });
     var f = await fh.getFile();
-    if(f.size > GEMMA_SIZE * 0.95) return f;   // indirmenin %95'inden fazlaysa tamam say
+    if(f.size === GEMMA_SIZE){
+      if(localStorage.getItem('dp600_gemma_v2') === '1') return f;
+      return { stale: true, size: f.size, fh: fh };
+    }
+    if(f.size > 0) return { partial: true, size: f.size, fh: fh };
   } catch(e){}
   return null;
 }
+async function gemmaDownloadToOPFS(){
+  // Modeli OPFS'e SIRALI (await'li) yazar. Fire-and-forget yazma dosyayi
+  // bozuyordu -> motor 'Error fetching data' ile cokuyordu. Yarim dosya varsa
+  // HTTP Range ile kaldigi yerden devam eder.
+  var root = await navigator.storage.getDirectory();
+  var fh = await root.getFileHandle(GEMMA_FILE, { create: true });
+  var existing = (await fh.getFile()).size;
+  var startAt = 0;
+  if(existing > 0 && existing < GEMMA_SIZE){
+    startAt = existing;
+    gemmaProgress(Math.floor(startAt / GEMMA_SIZE * 100), '<b>Kaldığı yerden devam…</b> (%' + Math.floor(startAt / GEMMA_SIZE * 100) + ' — ' + (startAt/1048576).toFixed(0) + ' MB zaten inmiş)');
+  }
+  var writable = await fh.createWritable({ keepExistingData: startAt > 0 });
+  var headers = startAt > 0 ? { 'Range': 'bytes=' + startAt + '-' } : {};
+  var res = await fetch(GEMMA_URL, { headers: headers });
+  if(!res.ok && res.status !== 206) throw new Error('İndirme başarısız (HTTP ' + res.status + ')');
+  var got = startAt, lastPct = Math.floor(startAt / GEMMA_SIZE * 100);
+  var reader = res.body.getReader();
+  try {
+    while(true){
+      var r = await reader.read();
+      if(r.done) break;
+      // pozisyon belirtilerek yaz: keepExistingData ile yazma 0'dan baslar,
+      // seek yok — resume verisi dosyanin BASINA yazilip eskiyi bozuyordu!
+      await writable.write({ type: 'write', position: got, data: r.value });
+      got += r.value.length;
+      var pct = Math.floor(got / GEMMA_SIZE * 100);
+      if(pct !== lastPct && pct % 2 === 0){
+        lastPct = pct;
+        gemmaProgress(pct, '<b>Model indiriliyor… %' + pct + '</b> (' + (got/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — bir kez iner, sonra internetsiz çalışır. Wi-Fi ile kal, ekran açık kalsın.');
+      }
+    }
+  } catch(dlErr){
+    // Ag kesildi: yazilan kismi KAYDET (close ile) — hareket iptal edilirse
+    // OPFS tum yazmayi geri alir ve dosya sifirlanirdi; resume imkansizdi.
+    try { await writable.close(); } catch(e2){}
+    throw dlErr;
+  }
+  await writable.close();
+  var f = await fh.getFile();
+  if(f.size !== GEMMA_SIZE) throw new Error('İndirme tamamlanamadı (' + (f.size/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — tekrar dene, kaldığı yerden devam eder');
+  return f;
+}
 async function gemmaStartEngine(modelFile){
-  // Motoru kur ve ilk mesaj olarak sistem talimatini gonder (preface yerine —
-  // bazi surumlerde preface kalicidir ve sonraki sorulari etkiler).
+  // Once eski motoru tamamen yok et — yoksa WebGPU bellekleri serbest kalmaz
+  // ve retry'da tarayici sekmesi coker ("site kapaniyor" sorunu).
+  if(localLLM.engine){
+    try { await localLLM.engine.delete(); } catch(e){}
+    localLLM.engine = null; localLLM.conv = null; localLLM.loaded = false;
+  }
+  gemmaUI('busy', '<b>Motor hazırlanıyor…</b> (ilk açılış 30-90 sn sürebilir, ekran açık kalsın)');
   var mod = await import('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm');
   var engine = await mod.Engine.create({
     model: modelFile,
     mainExecutorSettings: { maxNumTokens: 2048 }
   });
-  var conv = await engine.createConversation();
+  // Sistem talimati preface olarak verilir (kalici, cevabi kirletmez)
+  var conv = await engine.createConversation({
+    preface: { messages: [ { role: 'system', content: SYS } ] },
+    prefillPrefaceOnInit: true
+  });
   localLLM.engine = engine;
   localLLM.conv = conv;
   localLLM.loaded = true;
-  // Sistem talimatini ilk mesaj olarak gonder; cevabin beklenmesine gerek yok
-  try {
-    await conv.sendMessage(SYS + '\n\nUnderstood? Reply with only: OK');
-  } catch(e){}
   $('#dlBar').hidden = true;
   $('#gemmaDel').hidden = false;
   $('#gemmaBtn').textContent = '🔄 Yeniden Başlat';
@@ -1027,65 +1087,73 @@ async function gemmaStartEngine(modelFile){
 async function gemmaLoad(){
   if(localLLM.loaded || localLLM.busy) return;
   if(!(navigator.gpu)){
-    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir. iPhone 17 Pro Max zaten destekliyor — Safari ile aç.');
+    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir.');
     return;
   }
   localLLM.busy = true;
   var btn = $('#gemmaBtn');
   btn.disabled = true;
   try {
-    // 1) Model zaten cihazda mi? (OPFS) — sayfa yenilense bile durumu koru
+    // 0) ESKI bozuk indirme var mi? (eski surumun fire-and-forget yazmasi) — sil
     var cached = await opfsModelFile();
-    if(cached){
-      gemmaUI('busy', '<b>Model cihazdan başlatılıyor…</b> (' + (cached.size/1048576).toFixed(0) + ' MB — yeniden indirme YOK)');
+    if(cached && cached.stale){
+      gemmaUI('busy', '<b>Eski bozuk indirme bulundu — temizlenip yeniden indiriliyor…</b>');
+      try {
+        var rootW = await navigator.storage.getDirectory();
+        await rootW.removeEntry(GEMMA_FILE);
+      } catch(e){}
+      cached = null;
+    }
+    // 1) Model tam + saglam isaretli mi? — direkt motora yükle (indirme yok)
+    if(cached && !cached.partial){
+      gemmaUI('busy', '<b>Model cihazdan başlatılıyor…</b> (' + (cached.size/1048576).toFixed(0) + ' MB — indirme YOK)');
       await gemmaStartEngine(cached);
-      localStorage.setItem('dp600_gemma_ok', '1');
       return;
     }
-    // 2) Indir — ilerleme cubugu + OPFS'e dogrudan yazma (bellek tasarrufu)
-    gemmaUI('busy', '<b>Model indiriliyor…</b> (~2,2 GB — Wi-Fi ile kal, bir kez iner)');
-    var writable = null, wrote = 0;
-    var root = await navigator.storage.getDirectory();
-    var fh = await root.getFileHandle(GEMMA_FILE, { create: true });
-    writable = await fh.createWritable();
-    await new Promise(function(resolve, reject){
-      fetch(GEMMA_URL).then(function(res){
-        if(!res.ok){ reject(new Error('İndirme başarısız (HTTP ' + res.status + ')')); return; }
-        var got = 0, lastPct = -1;
-        var reader = res.body.getReader();
-        (function pump(){
-          reader.read().then(function(r){
-            if(r.done){ resolve(); return; }
-            got += r.value.length;
-            var pct = Math.floor(got / GEMMA_SIZE * 100);
-            if(pct !== lastPct && pct % 2 === 0){
-              lastPct = pct;
-              gemmaProgress(pct, '<b>Model indiriliyor… %' + pct + '</b> (' + (got/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — bir kez iner, sonra internetsiz çalışır.');
-            }
-            writable.write(r.value).then(function(){ wrote += r.value.length; }).catch(function(){});
-            pump();
-          }).catch(reject);
-        })();
-      }).catch(reject);
-    });
-    await writable.close();
-    var f = await fh.getFile();
-    if(f.size < GEMMA_SIZE * 0.95) throw new Error('İndirme tamamlanamadı (' + (f.size/1048576).toFixed(0) + ' MB) — tekrar dene');
-    gemmaProgress(100, '<b>İndirme tamam — model başlatılıyor…</b> (ilk açılış 30-90 sn sürebilir, ekran açık kalsın)');
+    // 2) Indir (yarim kalan varsa kaldığı yerden) ve motora yükle
+    await gemmaDownloadToOPFS();
+    localStorage.setItem('dp600_gemma_v2', '1');   // sirali-yazim ile TAMAMLANDI isareti
+    gemmaProgress(100, '<b>İndirme tamam — motor hazırlanıyor…</b>');
+    var f = await opfsModelFile();
+    if(!f || f.partial) throw new Error('İndirme doğrulanamadı');
     await gemmaStartEngine(f);
-    localStorage.setItem('dp600_gemma_ok', '1');
   } catch(err){
     var msg = String((err && err.message) || err);
-    var hint = /Array buffer|memory|allocat|out of memory/i.test(msg) ? ' — bellek yetmedi: diğer sekmeleri kapatıp tekrar dene (model ~1,8 GB bellek kullanır).'
-      : /fetch|network|Failed to fetch|abort/i.test(msg) ? ' — indirme kesildi, Wi-Fi ile tekrar dene (kalan kısım yoksa kaldığı yerden iner).'
-      : /WebGPU|gpu|device/i.test(msg) ? ' — WebGPU başlatılamadı; Safari 26+ veya güncel Chrome kullan.'
-      : '';
-    gemmaUI('err', '<b style="color:#f3b1b1">Yüklenemedi:</b> ' + esc(msg).slice(0, 200) + hint);
+    var hint;
+    if(/Error fetching data|RET_CHECK/i.test(msg)){
+      hint = ' — model dosyası okunamadı (indirme yarım/bozuk kalmış). "Modeli sil" de, yeniden indir.';
+    } else if(/memory|allocat|Array buffer|out of memory/i.test(msg)){
+      hint = ' — bellek yetmedi: diğer sekmeleri kapat, telefonu yeniden başlat, tekrar dene (model ~1,8 GB bellek kullanır).';
+    } else if(/fetch|network|Failed to fetch|abort/i.test(msg)){
+      hint = ' — indirme kesildi; tekrar dene, kaldığı yerden devam eder.';
+    } else if(/WebGPU|gpu|device|shader/i.test(msg)){
+      hint = ' — WebGPU başlatılamadı; Safari 26+ veya güncel Chrome kullan.';
+    } else hint = '';
+    window.__gemmaErr = msg;   // hata ayiklama icin globalde tut
+    gemmaUI('err', '<b style="color:#f3b1b1">Yüklenemedi:</b> ' + esc(msg).slice(0, 200) + hint +
+      ' <button class="mini-btn" id="gemmaWipeBtn" style="margin-left:6px">Modeli sil</button>');
+    var wb = $('#gemmaWipeBtn');
+    if(wb) wb.addEventListener('click', gemmaWipe);
     btn.textContent = '⬇️ Tekrar Dene';
   } finally {
     localLLM.busy = false;
     btn.disabled = false;
   }
+}
+async function gemmaWipe(){
+  // Bozuk/yarim dosyayi sil ve basa don
+  try {
+    if(localLLM.engine){ try { await localLLM.engine.delete(); } catch(e){} }
+    var root = await navigator.storage.getDirectory();
+    await root.removeEntry(GEMMA_FILE);
+  } catch(e){}
+  localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
+  localStorage.removeItem('dp600_gemma_v2');
+  $('#gemmaDel').hidden = true;
+  $('#dlBar').hidden = true;
+  $('#gemmaBtn').textContent = '⬇️ İndir ve Cihazda Çalıştır';
+  gemmaUI('off', 'Model dosyası silindi — yeniden indirmek için düğmeye bas.');
+  toast('Model dosyası silindi');
 }
 async function localAsk(b64, text){
   // Gemma'ya sorma. b64 + text yoksa once OCR ile metni cikar (daha az bellek,
@@ -1101,7 +1169,8 @@ async function localAsk(b64, text){
       if(q.length < 25) return null;   // okunamadi — Gemma'ya bos yukleme
     }
     if(!q) return null;
-    var res = await localLLM.conv.sendMessage(SYS + '\n\nQuestion:\n' + q);
+    // SYS artik konusmanin preface'inde — burada sadece soruyu gonder
+    var res = await localLLM.conv.sendMessage('Question:\n' + q);
     var out = '';
     if(res && Array.isArray(res.content)) out = res.content.map(function(p){ return p.text || ''; }).join('');
     else if(res && typeof res.content === 'string') out = res.content;
@@ -1110,11 +1179,13 @@ async function localAsk(b64, text){
     r.src = 'gemma';
     return r;
   } catch(e){
-    // konusma bozuldiysa (cancel vb.) yeni konusma ac
+    // konusma bozuldiysa (cancel vb.) yeni konusma ac (preface ayni)
     try {
       if(localLLM.engine){
-        localLLM.conv = await localLLM.engine.createConversation();
-        try { await localLLM.conv.sendMessage(SYS + '\n\nUnderstood? Reply with only: OK'); } catch(e2){}
+        localLLM.conv = await localLLM.engine.createConversation({
+          preface: { messages: [ { role: 'system', content: SYS } ] },
+          prefillPrefaceOnInit: true
+        });
       }
     } catch(e3){}
     return null;
@@ -1125,18 +1196,7 @@ async function localAsk(b64, text){
 $('#gemmaBtn').addEventListener('click', gemmaLoad);
 $('#gemmaDel').addEventListener('click', async function(){
   if(!confirm('Yerel Gemma modeli cihazdan silinsin mi? (~2,2 GB yer açılır — tekrar kullanmak için yeniden indirilir)')) return;
-  try {
-    if(localLLM.engine){ try { await localLLM.engine.delete(); } catch(e){} }
-    var root = await navigator.storage.getDirectory();
-    await root.removeEntry(GEMMA_FILE);
-  } catch(e){}
-  localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
-  localStorage.removeItem('dp600_gemma_ok');
-  $('#gemmaDel').hidden = true;
-  $('#dlBar').hidden = true;
-  $('#gemmaBtn').textContent = '⬇️ İndir ve Cihazda Çalıştır';
-  gemmaUI('off', 'Durum: henüz yüklenmedi.');
-  toast('Yerel model silindi');
+  await gemmaWipe();
 });
 
 /* ============================ OCR (tesseract.js) ============================ */
@@ -1496,13 +1556,22 @@ function loadModels(){
   $('#bankchip').textContent = '📚 ' + BANK.length;
   renderBank('');
   loadModels();
-  // Baslangicta: model daha once indirilmisse (OPFS) otomatik baslat —
-  // kullanici hicbir sey yapmadan "HAZIR" durumuna gelsin.
+  // Baslangicta: model saglamsa otomatik baslat; yarim/bozuksa kullaniciya soyle.
   gemmaUI('off', 'Kontrol ediliyor…');
   opfsModelFile().then(function(f){
-    if(f){
+    if(f && !f.partial && !f.stale){
       gemmaUI('busy', '<b>Model bulundu — cihazdan başlatılıyor…</b> (' + (f.size/1048576).toFixed(0) + ' MB, indirme yok)');
       return gemmaLoad();
+    }
+    if(f && f.stale){
+      gemmaUI('off', 'Eski sürümden kalma bozuk indirme bulundu — düğmeye bas, otomatik temizlenip yeniden indirilecek.');
+      $('#gemmaBtn').textContent = '⬇️ Temizle ve Yeniden İndir';
+      return;
+    }
+    if(f && f.partial){
+      gemmaUI('off', 'Model indirmesi yarım kalmış (%' + Math.floor(f.size / GEMMA_SIZE * 100) + '). "İndir ve Cihazda Çalıştır" ile kaldığı yerden devam et.');
+      $('#gemmaBtn').textContent = '⬇️ İndirmeye Devam Et';
+      return;
     }
     gemmaUI('off', navigator.gpu
       ? 'Durum: henüz yüklenmedi. "İndir ve Cihazda Çalıştır" ile bir kez indir (~2,2 GB), sonra limitsiz kullan.'
@@ -1511,6 +1580,17 @@ function loadModels(){
     gemmaUI('off', 'Durum: henüz yüklenmedi.');
   });
   btnShot.addEventListener('click', capture);
+  // hata ayiklama kancasi — testler icin (uretim akisini etkilemez)
+  window.__test = {
+    opfsModelFile: opfsModelFile,
+    gemmaDownloadToOPFS: gemmaDownloadToOPFS,
+    gemmaStartEngine: gemmaStartEngine,
+    gemmaLoad: gemmaLoad,
+    setModel: function(url, size, file){ GEMMA_URL = url; GEMMA_SIZE = size; GEMMA_FILE = file; },
+    state: function(){ return { loaded: localLLM.loaded, busy: localLLM.busy }; },
+    getConv: function(){ return localLLM.conv; },
+    ask: function(q){ return localLLM.conv.sendMessage(q); }
+  };
   if('serviceWorker' in navigator && location.protocol === 'https:'){
     navigator.serviceWorker.register('./sw.js').catch(function(){});
   }

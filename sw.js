@@ -1,9 +1,10 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v7
-// v7: OCR dosyalari ayni origin'e tasindi (vendor/) — cross-origin worker hatasi giderildi;
-//     canli okuma duzeltmeleri (kamera bekleme, gen-token), Gemma gpu.litertlm dosyasi,
-//     OPFS otomatik algilama. Vendor wasm'lari buyuk oldugu icin install'da degil
-//     ilk kullanimda cache'lenir (lazy, asagidaki cachePut ile).
-var CACHE = 'dp600ai-2026.12.09-v7';
+// DP-600 AI Asistan service worker - 2026.12.09 v8
+// v8: Gemma indirme duzeltmeleri — sirali (await'li) yazma, pozisyonlu yazma
+//     (resume'da dosyanin basina yazma bug'i), ag kesilince yazilan kismi
+//     kaydetme, eski bozuk indirmeleri otomatik temizleme (stale isareti),
+//     retry'da eski motoru once silme (WebGPU bellek sizmasi -> sekme cokmesi).
+//     Vendor wasm'lari install'da degil ilk kullanimda cache'lenir.
+var CACHE = 'dp600ai-2026.12.09-v8';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
