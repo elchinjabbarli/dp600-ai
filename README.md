@@ -11,6 +11,8 @@ gosteren mini "AI" uygulamasi. Tek dosyalik HTML + gomulu soru bankasi; OCR tara
 
 Ozellikler:
 - OTOMATIK mod: kamera acikken kendiliginden okur ve cevaplar (titresimle bildirir)
+- YEREL AI MOTORU: Qwen2.5 modeli (WebGPU/WebLLM) cihazin icinde calisir - bankada olmayan
+  sorulari da yanitlar, bir kez indirilir, sonra cevrimdisi calisir (~400 MB / ~1.1 GB)
 - FENER: karanlik ortam icin
 - RESIM: ekran goruntusu / fotograf uzerinden okuma
 - YAZ: elle yazip sorma (masaustunde de calisir)
@@ -19,6 +21,8 @@ Ozellikler:
 ## Nasil calisir
 - OCR: Tesseract.js (CDN'den ilk acilista iner)
 - Eslestirme: IDF agirlikli token + trigram icerik skoru - sayfa duzeni fark etmez, gurultulu okumaya dayanikli
+- AI: WebLLM (https://webllm.mlc.ai) - Qwen2.5 0.5B/1.5B modeli tarayicida calisir; bankadan en benzer
+  3 soru ornek verilerek (RAG) cevap uretir. Banka eslesmesi her zaman onceliklidir.
 - Banka: `bank.json` (uygulama acilista otomatik ceker; yoksa gomulu bankayi kullanir)
 
 ## Bankayi buyutme
