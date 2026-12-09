@@ -1,7 +1,7 @@
 {
- "name": "DP-600 Mini AI",
+ "name": "DP-600 AI Asistan",
  "short_name": "DP600 AI",
- "description": "DP-600 sorularını kameradan okuyup anında yanıtlar",
+ "description": "DP-600 sınav sorularını kameradan okuyup Gemini AI ile anında cevaplar",
  "lang": "tr",
  "start_url": "./",
  "scope": "./",
