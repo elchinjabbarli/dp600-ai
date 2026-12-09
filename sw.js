@@ -1,5 +1,5 @@
-// DP-600 Mini AI service worker - 2026.12.09 v2 (gercek AI + Qwen3.5)
-var CACHE = 'dp600ai-2026.12.09-v2';
+// DP-600 AI Asistan service worker - 2026.12.09 v3 (Gemini Vision, AI-first)
+var CACHE = 'dp600ai-2026.12.09-v3';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
