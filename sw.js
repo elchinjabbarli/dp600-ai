@@ -1,7 +1,7 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v4
-// v4: app shell artik NETWORK-FIRST - internet varken her zaman guncel surum,
-// eski surum onbellekte kilitlenme sorunu kalici olarak cozuldu.
-var CACHE = 'dp600ai-2026.12.09-v4';
+// DP-600 AI Asistan service worker - 2026.12.09 v5
+// v5: model kaskadi guncellendi (Gemini 3.1 Pro / 3.8 / 3.6 Flash), dusunme-parca
+//     (thought) destegi, sonuc kartina otomatik kaydirma, kamera donuk kare duzeltmesi.
+var CACHE = 'dp600ai-2026.12.09-v5';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });

@@ -3,7 +3,9 @@
 Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sınav sorusunu okuyup
 **Gemini AI Vision** ile anında doğru cevap + Türkçe açıklama gösteren uygulama.
 
-**Canlı:** https://elchinjabbarli.github.io/dp600-ai/
+> 🔑 **API anahtarı repoda yoktur** — anahtarı uygulamadaki **Ayarlar** sekmesinden kendi cihazında girersin
+> (aistudio.google.com → Get API key). Anahtarlar sadece senin tarayıcının localStorage'ında saklanır,
+> hiçbir yere gönderilmez.
 
 ## Nasıl çalışır
 0. İlk kurulum: **Ayarlar** → anahtar kutusuna API anahtarlarını gir (her satıra bir tane, 4-5 Gmail hesabı) → **Kaydet**.
@@ -18,20 +20,36 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 - 🔦 Fener, 🖼️ galeriden fotoğraf, 💬 yazarak sorma
 - 📚 50 soruluk doğrulanmış banka (arama + gerekçeler; internetsiz çalışır)
 - 🔑 **Çoklu anahtar**: 4-5 Gmail hesabının API anahtarını gir — kredisi/kotası biten otomatik atlanır, sıradakine geçilir
-- 🪜 **Otomatik model kaskadı**: en güçlü modelle başlar (Gemini 3 Pro → 2.5 Pro → 2.5 Flash → Flash-Lite), çalışmayınca bir altına iner; son başarılı kombinasyon hatırlanır
+- 🪜 **Otomatik model kaskadı** (Aralık 2026 güncel): en güçlü modelle başlar
+  (Gemini 3.1 Pro → 3.8 Flash → 3.6 Flash → 3 Flash → 3.5 Flash-Lite), çalışmayınca bir altına iner;
+  son başarılı kombinasyon hatırlanır
 - ⚙️ Ayarlar: **Anahtarları Test Et** (her anahtarın durumunu ve en güçlü erişilebilir modelini gösterir), model seçimi
 - 📲 PWA: ana ekrana eklenebilir, tam ekran uygulama gibi açılır
 
+## Model kaskadı neden güncellendi? (9 Aralık 2026)
+- `gemini-3-pro-preview` 9 Mart 2026'da kalıcı olarak kaldırıldı → 404 veriyordu.
+- `gemini-2.5-pro` / `gemini-2.5-flash` 1 Aralık 2026'dan itibaren API'de otomatik olarak
+  yeni modellere yönlendiriliyor (3.8 Flash / 3.5 Flash-Lite) — fatura yeni modele göre.
+- Gemini 3+ modellerde `temperature` parametresi kaldırıldı ve düşünme tokenleri
+  `maxOutputTokens` bütçesinden harcanıyor; cevap `thought: true` parçalarında dönebiliyor.
+  Uygulama bu üçüne de uyum sağladı (bütçe 32768, `thinkingLevel: low`, thought-parça filtresi).
+
 ## "Krediler tükendi" (402) hatası alırsan
 `ai.studio/projects` → Billing bölümünden ön ödeme kredisi yükle.
-Gemini 2.5 Flash çok ucuz: ~0,30 $/milyon token — bir soru ≈ 0,1 kuruş.
+Flash sınıfı modeller çok ucuz — bir soru ≈ 0,1 kuruş.
 Alternatif: Her Gmail hesabınla ayrı anahtar alıp hepsini Ayarlar'a gir — kaskad otomatik geçer.
 
 ## Dosyalar
 - `index.html` — uygulama (banka gömülü, tek dosya)
 - `bank.json` — soru bankası (toplayıcı çıktısıyla güncellenir)
 - `sw.js` — çevrimdışı cache (PWA)
-- `extension/` — Chrome eklentisi (Learn sayfasını DOM'dan tarar)
+- `extension/` — Chrome eklentisi (Learn sayfasını DOM'dan tarar; tamamen çevrimdışı çalışır)
+
+## Kurulum (kendi hesabına)
+1. Bu repoyu fork'la veya dosyaları kendi hesabına kopyala.
+2. Settings → Pages → **Deploy from a branch** → `main` / root seç.
+3. Site `https://<kullanici-adi>.github.io/<repo-adi>/` adresinde canlıya çıkar.
+4. Telefonda siteyi aç → Ayarlar → kendi Gemini API anahtarlarını gir → Kaydet. Hazır.
 
 ## Bankayı büyütme
 `dp600_soru_toplayici.js` tarayıcı konsolunda çalıştırılır (Learn deneme sınavında), soruları toplar;
