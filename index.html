@@ -545,6 +545,7 @@ function noteAttemptFail(key, model, e){
   if(status === 402){ s.dead = true; s.reason = 402; }
   else if(status === 403 || status === 401){ s.dead = true; s.reason = 403; }
   else if(status === 404){ s.modelBlocked[model] = true; }
+  else if(status === 'timeout'){ s.modelUntil[model] = Date.now() + 180000; }
   else if(status === 429){
     if(/only available|not available|free tier|paid tier|billing tier|requires a paid/i.test(msg)) s.modelBlocked[model] = true;
     else if(/day|daily|per day/i.test(msg)){ s.dead = true; s.reason = 429; }
@@ -579,12 +580,28 @@ function summaryError(keys){
   if(c[429]) parts.push(c[429] + ' anahtarın günlük kotası dolmuş (429) — yarın yenilenir');
   if(c[403]) parts.push(c[403] + ' anahtar geçersiz (403)');
   if(c[400]) parts.push('bölge/bağlantı hatası (400) — VPN\'i kapatıp mobil veriyle dene');
-  if(!parts.length) return 'Hiçbir deneme başarılı olmadı — internet bağlantısını kontrol edip birazdan tekrar dene.';
+  if(!parts.length){
+    var cooling = false;
+    keys.forEach(function(k){
+      var st = session.keys[k];
+      if(st && st.modelUntil){
+        for(var mm in st.modelUntil){ if(st.modelUntil[mm] > Date.now()) cooling = true; }
+      }
+    });
+    return cooling
+      ? 'Şu an her model hız limitinde — 30-45 saniye bekleyip tekrar dene (limit dakikada bir yenilenir).'
+      : 'Hiçbir deneme başarılı olmadı — internet bağlantısını kontrol edip birazdan tekrar dene.';
+  }
   return 'Tüm anahtarlar tükendi: ' + parts.join(' · ') + '.';
 }
 function callGemini(key, model, parts){
   var gen = { temperature: 0.1, maxOutputTokens: 8192, responseMimeType: 'application/json' };
   if(/2\.5-flash/.test(model)) gen.thinkingConfig = { thinkingBudget: 0 };
+  // Takilan istek sonsuza beklemesin: pro modellere 75 sn, digerlerine 45 sn
+  var ms = /pro/.test(model) ? 75000 : 45000;
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms) : null;
+  function done(){ if(timer){ clearTimeout(timer); timer = null; } }
   return fetch(API_BASE + 'models/' + encodeURIComponent(model) + ':generateContent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -592,8 +609,10 @@ function callGemini(key, model, parts){
       systemInstruction: { parts: [ { text: SYS } ] },
       contents: [ { role: 'user', parts: parts } ],
       generationConfig: gen
-    })
+    }),
+    signal: ctrl ? ctrl.signal : undefined
   }).then(function(res){
+    done();
     if(!res.ok){
       return res.json().catch(function(){}).then(function(d){
         var e = apiError(res.status, d && d.error && d.error.message);
@@ -604,12 +623,21 @@ function callGemini(key, model, parts){
     }
     return res.json();
   }).then(function(data){
+    done();
     var cand = data && data.candidates && data.candidates[0];
     if(!cand || !cand.content) throw new Error('AI yanıt vermedi — tekrar dene.');
     var txt = (cand.content.parts || []).map(function(p){ return p.text || ''; }).join('');
     var r = parseLoose(txt);
     if(!r) throw new Error('AI yanıtı okunamadı — tekrar dene.');
     return r;
+  }).catch(function(e){
+    done();
+    if(e && (e.name === 'AbortError' || /abort/i.test(String(e && e.message || '')))){
+      var err = new Error('Model çok uzun sürdü (' + Math.round(ms / 1000) + ' sn) — bir alt modele geçiliyor');
+      err.status = 'timeout';
+      throw err;
+    }
+    throw e;
   });
 }
 function runAI(b64, text){
@@ -628,11 +656,23 @@ function runAI(b64, text){
   parts.push({ text: text ? text : 'Read the exam question in this photo and answer it. Reply with the JSON object only.' });
   var attempts = buildAttempts(keys, models);
   var i = 0, tried = 0;
+  var runStart = Date.now();
+  var watchdog = null;
+  function finish(){
+    busy = false;
+    showLoading(false);
+    if(watchdog){ clearTimeout(watchdog); watchdog = null; }
+  }
   function next(){
     if(i >= attempts.length){
-      busy = false;
-      showLoading(false);
+      finish();
       showError(summaryError(keys));
+      return;
+    }
+    // Bekci: toplam 2 dakikayi asarsa artik dur - sonsuz beklemesin
+    if(Date.now() - runStart > 120000){
+      finish();
+      showError('Cevap alınamadı — süre doldu. İnternet bağlantını kontrol edip tekrar dene.');
       return;
     }
     var a = attempts[i++];
@@ -644,18 +684,23 @@ function runAI(b64, text){
     var disc = session.discovered[a.key];
     if(disc && disc.length && disc.indexOf(a.model) < 0) return next();
     tried++;
-    if(tried > 1) setLoader('Anahtar ' + (keys.indexOf(a.key) + 1) + ' · ' + shortModel(a.model) + ' deneniyor…');
+    setLoader((tried > 1 ? 'Anahtar ' + (keys.indexOf(a.key) + 1) + ' · ' + shortModel(a.model) + ' deneniyor…' : 'AI soruyu okuyor · ' + shortModel(a.model)));
     callGemini(a.key, a.model, parts).then(function(r){
       session.sticky = a;
-      busy = false;
-      showLoading(false);
+      finish();
       renderAI(r, a, keys);
     }).catch(function(e){
-      noteAttemptFail(a.key, a.model, e || {});
+      try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
       next();
     });
   }
-  next();
+  // Mutlak bekci: istek tamamen takilirsa (fetch hic donmezse) bile 2 dk sonra arayuz serbest kalir
+  watchdog = setTimeout(function(){
+    if(!busy) return;
+    finish();
+    showError('Cevap alınamadı — süre doldu (2 dakika). Bağlantı zayıf olabilir — tekrar dene.');
+  }, 122000);
+  try { next(); } catch(err){ finish(); showError('Beklenmeyen bir hata oluştu — tekrar dene.'); }
 }
 
 /* ============================ SONUÇLAR ============================ */
