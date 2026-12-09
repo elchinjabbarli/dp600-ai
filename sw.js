@@ -1,11 +1,10 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v9
-// v9: SKIP_WAITING mesaj destegi (sayfa acikken yeni surum aninda devreye
-//     girer, telefonda eski surum takili kalmasi cozulur), eski bozuk model
-//     dosyasi ACILIsta otomatik silinir (motor cokme dongusunu keser).
-// v8: Gemma indirme duzeltmeleri — sirali (await'li) yazma, pozisyonlu yazma
-//     (resume'da dosyanin basina yazma bug'i), ag kesilince yazilan kismi
-//     kaydetme, retry'da eski motoru once silme (WebGPU bellek sizmasi).
-var CACHE = 'dp600ai-2026.12.09-v9';
+// DP-600 AI Asistan service worker - 2026.12.09 v10
+// v10: (index.html v10 ile birlikte) sayfa ACILISINDA motor otomatik
+//      baslatma kaldirildi — iPhone bellek limitini asan otomatik WebGPU
+//      yuklemesi sekmeyi kapatıyordu. Motor artik SADECE dugmeyle baslar
+//      + ucus kayitcisi (kara kutu) cokme anini raporlar. SW
+//      controllerchange reload'u indirme sirasinda devre disi.
+var CACHE = 'dp600ai-2026.12.09-v10';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
