@@ -10,12 +10,13 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 > - **Gemini anahtarı:** aistudio.google.com → Get API key (her Gmail hesabı için bir tane)
 > - **OpenRouter anahtarı:** openrouter.ai/keys → Create key (ücretsiz modeller için kredi gerekmez)
 
-**Sürüm:** v13 · **Tarih:** 10 Aralık 2026
+**Sürüm:** v14 · **Tarih:** 10 Aralık 2026
 
 ## Nasıl çalışır
 0. İlk kurulum: **Ayarlar** → 3 Gemini + 3 OpenRouter anahtarını yapıştır (her satıra bir tane) → **Kaydet**.
    Anahtar yoksa uygulama çökmez; "anahtar gir" uyarısı verir.
-1. Fotoğraf çekilir veya soru yazılır. Bankada eşleşen soru **önce bankadan** cevaplanır — API harcanmaz.
+1. Kamera soruyu görünce **kendiliğinden** çeker (düğme yok) ya da soru yazılır. Bankada eşleşen soru
+   **önce bankadan** cevaplanır — API harcanmaz.
 2. Bankada yoksa soru **aynı anda tüm uygun modellere paralel** gider:
    - seçili tüm ücretsiz OpenRouter modelleri (3 OpenRouter anahtarı arasında rotasyonla),
    - Gemini modelleri (3 Gemini anahtarı arasında rotasyonla).
@@ -29,6 +30,9 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
   `5/12 cevap` gibi gösterilir.
 - 429 / kota / 401 alan anahtar o soru için işaretlenir ve atlanır; anahtar rotasyonu yapılır,
   diğerleri devam eder.
+- **Çalışmayan model hafızası:** bir model 3 kez cevap veremezse (model hatası, zaman aşımı, okunamayan
+  cevap) kapatılır ve bir daha denenmez. Bu liste cihazda saklanır; Ayarlar →
+  **🧹 Çalışmayan modelleri sıfırla** ile temizlenir. Anahtar/kota (401/402/429) hataları modeli karalamaz.
 - Hiç cevap gelmezse anlaşılır Türkçe hata gösterilir.
 - Model listesi çekilemezse uygulama yine çalışır (kayıtlı liste + elle model id).
 
@@ -43,7 +47,8 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
   Seçim `localStorage`'da saklanır.
 
 ## Özellikler
-- 📷 **Kamera**: uygulama açılınca kamera ve **otomatik çekim** kendiliğinden açılır — düğmeye basmak gerekmez
+- 📷 **Kamera**: uygulama açılınca kamera ve **otomatik çekim** kendiliğinden açılır — deklanşör düğmesi yoktur,
+  elle fotoğraf çekme özelliği kaldırıldı
 - 🔴 **Otomatik çekim (varsayılan açık)**: uygulama görüntüyü 0,7 sn'de bir izler; kare değişince (yeni soru)
   hemen kendisi çeker, cevabı **kameranın içine** büyük harf + kısa açıklama olarak yazar
   (tartışmalıysa `tartışmalı · 8/12` notuyla). Aynı soruyu tekrar sormaz; soru değişince yeniden çeker.
@@ -55,6 +60,15 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 - 🧩 **Çoklu model konsensüsü**: 3 OpenRouter + 3 Gemini anahtarı, ücretsiz model havuzu, oy tablosu
 - ⚙️ Ayarlar: **Anahtarları Test Et** (Gemini ve OpenRouter birlikte), model kaskadı, ücretsiz model listesi
 - 📲 PWA: ana ekrana eklenebilir, tam ekran uygulama gibi açılır
+
+## Değişiklikler (v14 — 10 Aralık 2026)
+- **Elle çekme kaldırıldı**: büyük deklanşör düğmesi ve elle çekim kodu silindi. Fotoğrafı yalnızca
+  otomatik mod çeker; kamera görüntüsü artık hiç durdurulmuyor.
+- **Çalışmayan model hafızası**: 3 kez üst üste cevap veremeyen model kapatılır ve bir daha denenmez.
+  Liste kalıcıdır; Ayarlar'dan sıfırlanabilir.
+- **Kamera donma hatası giderildi**: cevap beklerken soru değişince eski işlem "meşgul" bayrağını açık
+  bırakıyor, otomatik okuma bir daha çalışmıyordu. Bayrak artık nesle bağlı, 45 sn emniyet zaman aşımı,
+  video duraklarsa kendiliğinden devam ediyor ve kaybolan zamanlayıcı yeniden kuruluyor.
 
 ## Değişiklikler (v13 — 10 Aralık 2026)
 - **Otomatik çekim**: kamera açılınca otomatik mod kendiliğinden açılır. Görüntü 0,7 sn'de bir

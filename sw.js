@@ -1,7 +1,7 @@
 // DP-600 AI Asistan service worker - 2026.12.10 v13
 // v13: otomatik cekim — kamera acikken kare degisince kendi ceker, cevap
 //      kameranin uzerinde buyuk harf ve kisa aciklama olarak gorunur.
-var CACHE = 'dp600ai-2026.12.10-v13';
+var CACHE = 'dp600ai-2026.12.10-v14';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });

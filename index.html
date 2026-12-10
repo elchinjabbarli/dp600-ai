@@ -130,12 +130,6 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   color:var(--text);font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;
 }
 .icon-btn.on{background:rgba(245,158,11,.2);border-color:var(--amber)}
-.shutter{
-  width:74px;height:74px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.12);
-  cursor:pointer;transition:transform .08s;
-}
-.shutter:active{transform:scale(.9)}
-.shutter:disabled{opacity:.35;cursor:default}
 .divider{display:flex;align-items:center;gap:12px;color:var(--mut);font-size:12px;margin:8px 0}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
 .banner{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);border-radius:16px;padding:14px;font-size:13.5px;line-height:1.55;color:#f3dcae;margin-bottom:14px}
@@ -324,7 +318,6 @@ select{
 
     <div class="actions">
       <button class="icon-btn" id="btnTorch" title="Fener">🔦</button>
-      <button class="shutter" id="btnShot" disabled aria-label="Çek ve AI'a sor"></button>
       <button class="icon-btn" id="btnFile" title="Galeriden fotoğraf seç">🖼️</button>
       <input type="file" id="fileInput" accept="image/*" hidden>
     </div>
@@ -348,7 +341,7 @@ select{
 
   <!-- ============ AYARLAR ============ -->
   <section class="tab" id="tab-settings">
-    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v13 · 2026.12.10 · <span id="swVer">—</span></span></h2>
+    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v14 · 2026.12.10 · <span id="swVer">—</span></span></h2>
 
     <label class="lbl" for="keysArea">Gemini API Anahtarları — her satıra bir tane (3 Gmail hesabı)</label>
     <textarea id="keysArea" class="keysarea" rows="3" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…" spellcheck="false"></textarea>
@@ -378,6 +371,8 @@ select{
       <textarea id="orManual" class="keysarea" rows="3" placeholder="google/gemma-4-31b-it:free&#10;nvidia/nemotron-3-ultra-550b-a55b:free" spellcheck="false"></textarea>
       <p class="hint">Yazdığın her model id seçili listeye eklenir. Liste çekilemezse uygulama yine çalışır — elle ekleme her zaman açık.</p>
       <div id="orStatus" class="kstat" style="display:none"></div>
+      <p class="hint" id="badModels" style="margin-top:10px"></p>
+      <div class="row2"><button class="btn" id="btnBadReset">🧹 Çalışmayan modelleri sıfırla</button></div>
     </div>
 
     <div class="info warn">
@@ -544,7 +539,7 @@ $('#bankchip').addEventListener('click', function(){ switchTab('bank'); });
 /* ============================ KAMERA ============================ */
 var stream = null, torchOn = false, busy = false;
 var video = $('#video'), frozen = $('#frozen'), frame = $('#frame');
-var btnStart = $('#btnStart'), btnShot = $('#btnShot'), btnTorch = $('#btnTorch');
+var btnStart = $('#btnStart'), btnTorch = $('#btnTorch');
 
 function camError(e){
   var name = e && e.name ? e.name : '';
@@ -569,8 +564,8 @@ function startCam(){
     video.setAttribute('playsinline','');
     btnStart.style.display = 'none';
     frame.hidden = false;
-    btnShot.disabled = false;
-    $('#stageHint').textContent = live.on ? 'Otomatik okuma açık — soruyu çerçeveleye al' : 'Soruyu çerçeveleye al, sonra büyük düğmeye bas';
+    frozen.hidden = true;   // galeriden kalan eski kare kamerayi kapatmasin
+    $('#stageHint').textContent = 'Otomatik okuma açık — soruyu çerçeveye al, düğmeye basmak gerekmez';
     if(live.on && !live.timer){ live.timer = setInterval(liveTick, 700); }
     return stream;
   });
@@ -578,7 +573,6 @@ function startCam(){
 function stopCam(){
   if(stream){ stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
   video.srcObject = null;
-  btnShot.disabled = true;
   torchOn = false;
   btnTorch.classList.remove('on');
   if(live.on) liveStop();
@@ -607,18 +601,6 @@ function freezeFrame(){
   cv.getContext('2d').drawImage(video, 0, 0, cv.width, cv.height);
   return cv.toDataURL('image/jpeg', 0.85);
 }
-function capture(){
-  if(busy || !stream) return;
-  var du = freezeFrame();
-  if(!du){ toast('Görüntü alınamadı — tekrar dene'); return; }
-  if(navigator.vibrate) navigator.vibrate(40);
-  try { video.pause(); } catch(e){}   // donuk kare titremesin
-  frozen.src = du;
-  frozen.hidden = false;
-  // Otomatik modu kapatma, sadece bekle: cevaptan sonra kendiliginden devam eder
-  if(live.on && live.timer){ clearInterval(live.timer); live.timer = null; }
-  runAI(du.split(',')[1], null);
-}
 // Canli modda video akarken "Tekrar Cek" ile video.play yapiliyor; play promise'i
 // bazi tarayicilarda sessiz kalirsa donuk kare kalir — guvenli play:
 function safeVideoPlay(){
@@ -626,6 +608,9 @@ function safeVideoPlay(){
   try { p = video.play(); } catch(e){ return; }
   if(p && p.catch) p.catch(function(){});
 }
+// Bazi telefonlarda video kendiliginden durur (pause/ended). Canli modda geri baslat.
+video.addEventListener('pause', function(){ if(live && live.on && stream && !video.ended) safeVideoPlay(); });
+video.addEventListener('ended', function(){ if(live && live.on && stream) safeVideoPlay(); });
 
 /* ============================ DOSYA ============================ */
 $('#btnFile').addEventListener('click', function(){ $('#fileInput').click(); });
@@ -842,7 +827,9 @@ var VOTE_TOTAL = 25000;     // toplam bekleme
 function geminiVoteModels(){
   var sel = getModel();
   var list = sel === 'auto' ? MODEL_CASCADE.slice(0, 3) : [ sel ];
-  return list.length ? list : MODEL_CASCADE.slice(0, 3);
+  if(!list.length) list = MODEL_CASCADE.slice(0, 3);
+  var good = list.filter(function(m){ return !isBadModel('gm', m); });
+  return good.length ? good : [];
 }
 function lettersOf(ans){
   var uniq = [];
@@ -917,6 +904,7 @@ function orKeyOrder(){
   });
 }
 function orVoter(task){
+  if(isBadModel('or', task.model)) return Promise.reject(new Error('model atlandı (3 kez çalışmadı)'));
   var keys = orKeyOrder();
   if(!keys.length) return Promise.reject(new Error('OpenRouter anahtarı yok'));
   var start = Math.abs(task.keyIndex || 0) % keys.length, i = 0, lastErr = null;
@@ -927,10 +915,12 @@ function orVoter(task){
     var st = orKeyState(k);
     if(st.dead) return next();
     return callOpenRouter(k, task.model, task.b64, task.text).then(function(r){
+      noteModelOk('or', task.model);
       return { letters: lettersOf(r.answer), r: r, key: k };
     }).catch(function(e){
       lastErr = e;
       noteOrFail(k, e);
+      if(modelFault(e)) noteModelFail('or', task.model);
       return next();
     });
   }
@@ -957,11 +947,14 @@ function geminiVoter(task){
     var mu = s.modelUntil && s.modelUntil[a.model];
     if(mu && Date.now() < mu) return next();
     if(s.modelBlocked[a.model]) return next();
+    if(isBadModel('gm', a.model)) return next();
     return callGemini(a.key, a.model, task.parts, VOTE_TIMEOUT).then(function(r){
+      noteModelOk('gm', a.model);
       return { letters: lettersOf(r.answer), r: r, key: a.key, model: a.model };
     }).catch(function(e){
       lastErr = e;
       try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
+      if(modelFault(e)) noteModelFail('gm', a.model);
       return next();
     });
   }
@@ -1020,7 +1013,8 @@ function voteTableHTML(v){
 }
 function askAI(b64, text, cb){
   var gk = getKeys();
-  var sel = getOrSel();
+  var sel = getOrSel().filter(function(id){ return !isBadModel('or', id); });
+  var skipped = getOrSel().length - sel.length;
   var orKeys = getOrKeys();
   var tasks = [];
   var parts = [];
@@ -1038,7 +1032,10 @@ function askAI(b64, text, cb){
     });
   }
   if(!tasks.length){
-    cb.onErr(new Error('Kullanılabilir model yok. Ayarlar\'dan anahtar gir ve ücretsiz modelleri yenile.'));
+    var msg = skipped > 0
+      ? 'Tüm seçili modeller çalışmadığı için kapatıldı (' + skipped + ' model). Ayarlar → “🧹 Çalışmayan modelleri sıfırla” ya da başka model seç.'
+      : 'Kullanılabilir model yok. Ayarlar\'dan anahtar gir ve ücretsiz modelleri yenile.';
+    cb.onErr(new Error(msg));
     return;
   }
   var votes = [], fails = [], settled = 0, finished = false, timer = null;
@@ -1070,6 +1067,7 @@ function askAI(b64, text, cb){
 /* ============================ SONUÇLAR ============================ */
 // Sonuc karti kamera sahesinin altinda olusuyor; telefonda gorunsun diye otomatik kaydir.
 function scrollToResult(){
+  renderBadModels();   // kapanan model olursa Ayarlar'da gorunsun
   if(live.on) return;   // canli modda kaydirma YOK — kamera ve harf overlay ekranda kalsin
   try {
     var box = $('#result');
@@ -1168,8 +1166,8 @@ function resetAll(){
   frozen.hidden = true;
   frozen.removeAttribute('src');
   if(stream){
-    try { video.play().catch(function(){}); } catch(e){}   // donuk kalması kaldırıldı
-    if(live.on && !live.timer){ live.lastSig = null; live.stableCount = 0; live.timer = setInterval(liveTick, 700); }
+    safeVideoPlay();   // donuk kare kalmasin
+    liveEnsure();
   } else if(currentTab === 'camera'){
     startCam();
   }
@@ -1208,7 +1206,24 @@ async function ocrImage(b64){
 /* Kamera acik kalir; 2,5 sn'de bir kare alinir. Kare farki buyukse yeni soru
    demektir -> OCR + banka eslestirmesi -> bankada yoksa AI'a gider.
    Cevap kamera goruntusunun uzerine buyuk harf olarak yazilir. */
-var live = { on: false, wanted: true, timer: null, busy: false, lastSig: null, answering: false, answered: false, gen: 0, stableCount: 0 };
+var live = { on: false, wanted: true, timer: null, busy: false, lastSig: null, answering: false, answeringGen: 0, answered: false, gen: 0, stableCount: 0 };
+// Bayrak yalnizca AYNI nesil icin gecerli. Eski bir islem bayragi acik birakip
+// kamerayi kilitlemesin ("cevaptan sonra kamera donuyor" hatasinin kaynagi buydu).
+function liveIsAnswering(){ return !!(live.answering && live.answeringGen === live.gen); }
+// Kamera ve zamanlayici gercekten ayakta mi? Degilse sifirdan kur.
+var liveTickCount = 0;
+function liveEnsure(){
+  if(!live.on || !stream) return;
+  if(!live.timer){
+    // Zamanlayici yeniden kuruldu: ekrandaki kare "yeni" sayilir, yoksa
+    // kurtarma sonrasi ayni sahne bir daha sorulmazdi.
+    live.lastSig = null;
+    live.stableCount = 0;
+    live.answered = false;
+    live.timer = setInterval(liveTick, 700);
+  }
+  if(video.paused || video.ended) safeVideoPlay();
+}
 var liveSwitch = $('#liveSwitch'), liveBadge = $('#liveBadge'), liveAnswer = $('#liveAnswer');
 
 function liveSetAnswer(letters, sub, why){
@@ -1268,6 +1283,12 @@ function sigDistance(a, b){
 }
 function liveTick(){
   if(!live.on || live.busy) return;
+  // Emniyet kemeri: bir cevap 45 sn'den uzun surerse (model dondu) kilidi ac,
+  // yoksa kamera bir daha hic sormaz.
+  if(liveIsAnswering() && liveAnswerSince && Date.now() - liveAnswerSince > 45000){
+    live.answering = false; live.answeringGen = 0;
+    live.answered = true;   // ayni sahneyi tekrar tekrar denemesin
+  }
   live.busy = true;
   setTimeout(function(){
     try {
@@ -1280,7 +1301,7 @@ function liveTick(){
           // Goruntu stabil — ayni soru hala orada.
           live.stableCount++;
           // Stabil ve henuz cevaplanmamis bir soru: hemen tetikle (cevabin ardindan answered kilidi)
-          if(live.stableCount >= 1 && !live.answering && !live.answered){
+          if(live.stableCount >= 1 && !liveIsAnswering() && !live.answered){
             live.answered = true;
             live.gen++;   // eski islemleri gecersiz kil
             var du = freezeFrame();
@@ -1300,10 +1321,13 @@ function liveTick(){
     live.busy = false;
   }, 30);
 }
+var liveAnswerSince = 0;
 async function liveProcess(b64){
-  if(live.answering) return;
-  live.answering = true;
+  if(liveIsAnswering()) return;
   var myGen = ++live.gen;   // eski bir cevap gec gelirse gecerli olmasin
+  live.answering = true;
+  live.answeringGen = myGen;
+  liveAnswerSince = Date.now();
   liveSetThinking('soru okunuyor…');
   try {
     // 1) OCR ile metni oku (ucretsiz, kotasiz) — hata verirse bos metinle devam
@@ -1333,14 +1357,17 @@ async function liveProcess(b64){
         }
         liveSetAnswer(letters, sub, (r && r.explanation_tr) || '');
         if(navigator.vibrate) navigator.vibrate(30);
+        liveEnsure();
       },
       onErr: function(e){
         if(myGen !== live.gen) return;
         liveSetAnswer('!', String(e && e.message || 'hata').slice(0, 60));
+        liveEnsure();
       }
     });
   } finally {
-    if(myGen === live.gen) live.answering = false;
+    if(live.answeringGen === myGen){ live.answering = false; live.answeringGen = 0; }
+    liveEnsure();
   }
 }
 function bankLabel(bq){
@@ -1358,6 +1385,9 @@ function liveStart(){
     live.lastSig = null;
     live.stableCount = 0;
     live.answered = false;
+    live.answering = false;
+    live.answeringGen = 0;
+    live.gen++;   // yarim kalmis eski islemleri gecersiz kil
     liveHideAnswer();
     liveSwitch.classList.add('on');
     liveSwitch.setAttribute('aria-checked', 'true');
@@ -1611,6 +1641,57 @@ function manualIds(){
   return getOrManual().split(/[\s,;]+/).map(function(x){ return x.trim(); })
     .filter(function(x){ return x.indexOf('/') > 0 && x.length >= 3; });
 }
+/* ---- ÇALIŞMAYAN MODEL HAFIZASI ----
+   Bir model 3 kez cevap veremezse kalici olarak kapatilir; bir daha denenmez.
+   Sayac localStorage'da tutulur, uygulama kapansa da silinmez. */
+var BAD_LS = 'dp600_bad_models', BAD_LIMIT = 3;
+function badMap(){
+  var m = lsJSON(BAD_LS, {});
+  return (m && typeof m === 'object' && !Array.isArray(m)) ? m : {};
+}
+function badKeyOf(kind, id){ return kind + ':' + id; }
+function badCount(kind, id){
+  var v = badMap()[badKeyOf(kind, id)];
+  return typeof v === 'number' ? v : 0;
+}
+function isBadModel(kind, id){ return badCount(kind, id) >= BAD_LIMIT; }
+function saveBad(m){
+  try { localStorage.setItem(BAD_LS, JSON.stringify(m)); } catch(e){}
+}
+function noteModelFail(kind, id){
+  var m = badMap(), k = badKeyOf(kind, id), n = badCount(kind, id) + 1;
+  m[k] = n; saveBad(m);
+  if(n === BAD_LIMIT) toast('⛔ ' + shortModelLabel(kind, id) + ' 3 kez çalışmadı — bir daha denenmeyecek');
+}
+function noteModelOk(kind, id){
+  var m = badMap(), k = badKeyOf(kind, id);
+  if(m[k] != null){ delete m[k]; saveBad(m); }
+}
+function shortModelLabel(kind, id){ return String(id).split('/').pop(); }
+function badList(){
+  var m = badMap();
+  return Object.keys(m).filter(function(k){ return m[k] >= BAD_LIMIT; });
+}
+// Hata modelin kendi hatasi mi? Anahtar/kota/ag hatasi modeli karalamaz.
+function modelFault(e){
+  var st = e && e.status;
+  if(st === 401 || st === 402 || st === 403) return false;   // anahtar sorunu
+  if(st === 429) return false;                                 // kota — model suclusu degil
+  if(st === 'timeout') return true;                            // model cevap vermedi
+  if(typeof st === 'number') return st >= 400;                 // 400/404/5xx = model hatasi
+  return true;                                                 // cevap okunamadi / bos cevap
+}
+function renderBadModels(){
+  var el = $('#badModels');
+  if(!el) return;
+  var list = badList();
+  if(!list.length){
+    el.innerHTML = 'Bir model <b>3 kez</b> cevap veremezse kapatılır ve bir daha denenmez.';
+    return;
+  }
+  el.innerHTML = '<b>' + list.length + ' model kapatıldı</b> (3 kez çalışmadı):<br>' +
+    list.map(function(k){ return '⛔ ' + esc(k.slice(3)); }).join('<br>');
+}
 function isFreeModel(m){
   if(!m || !m.id) return false;
   if(/:free$/.test(m.id)) return true;
@@ -1716,6 +1797,11 @@ if($('#orList')) $('#orList').addEventListener('change', function(ev){
 if($('#btnOrRefresh')) $('#btnOrRefresh').addEventListener('click', function(){
   refreshOrModels().then(renderOrList);
 });
+if($('#btnBadReset')) $('#btnBadReset').addEventListener('click', function(){
+  saveBad({});
+  renderBadModels();
+  toast('✓ Kapatılan modeller sıfırlandı — yeniden denenecek');
+});
 if($('#orManual')) $('#orManual').addEventListener('change', function(){
   localStorage.setItem(OR_MANUAL_LS, this.value);
   var sel = getOrSel();
@@ -1746,6 +1832,7 @@ if($('#orManual')) $('#orManual').addEventListener('change', function(){
   if($('#orKeys')) $('#orKeys').value = oks.join('\n');
   if($('#orManual')) $('#orManual').value = getOrManual();
   renderOrList();
+  renderBadModels();
   if(!ks.length && !oks.length) $('#keyBanner').hidden = false;
   if(oks.length && !getOrCatalog().length && navigator.onLine !== false) refreshOrModels().then(renderOrList);
   $('#bannerSet').addEventListener('click', function(){ switchTab('settings'); setTimeout(function(){ $('#keysArea').focus(); }, 200); });
@@ -1767,7 +1854,6 @@ if($('#orManual')) $('#orManual').addEventListener('change', function(){
       });
     }).catch(function(){ $('#swVer').textContent = 'çevrimdışı kapalı'; });
   }
-  btnShot.addEventListener('click', capture);
   // Uygulama acilir acilmaz kamera + otomatik cekim baslasin (izin varsa)
   if(currentTab === 'camera'){
     startCam().then(function(){
