@@ -10,7 +10,7 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 > - **Gemini anahtarı:** aistudio.google.com → Get API key (her Gmail hesabı için bir tane)
 > - **OpenRouter anahtarı:** openrouter.ai/keys → Create key (ücretsiz modeller için kredi gerekmez)
 
-**Sürüm:** v12 · **Tarih:** 9 Aralık 2026
+**Sürüm:** v13 · **Tarih:** 10 Aralık 2026
 
 ## Nasıl çalışır
 0. İlk kurulum: **Ayarlar** → 3 Gemini + 3 OpenRouter anahtarını yapıştır (her satıra bir tane) → **Kaydet**.
@@ -43,10 +43,11 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
   Seçim `localStorage`'da saklanır.
 
 ## Özellikler
-- 📷 **Kamera**: soruyu çerçeveleye al, büyük düğmeye bas → cevap harf + Türkçe açıklama olarak gelir
-- 🔴 **Canlı Okuma modu**: kamerayı açık tut, düğmeye basmaya gerek yok — uygulama soruyu kendisi fark eder,
-  cevabı **harf olarak kameranın üzerine** yazar (tartışmalıysa `tartışmalı · 8/12` notuyla);
-  soru değişince otomatik yeniden sorar (Wake Lock ile ekran açık kalır)
+- 📷 **Kamera**: uygulama açılınca kamera ve **otomatik çekim** kendiliğinden açılır — düğmeye basmak gerekmez
+- 🔴 **Otomatik çekim (varsayılan açık)**: uygulama görüntüyü 0,7 sn'de bir izler; kare değişince (yeni soru)
+  hemen kendisi çeker, cevabı **kameranın içine** büyük harf + kısa açıklama olarak yazar
+  (tartışmalıysa `tartışmalı · 8/12` notuyla). Aynı soruyu tekrar sormaz; soru değişince yeniden çeker.
+  Kameranın altındaki küçük anahtarla kapatılabilir. Wake Lock ile ekran açık kalır
 - 🔎 **OCR + banka**: canlı modda soru önce cihazda okunur (tesseract.js, aynı-origin vendor dosyaları)
   ve 50 soruluk doğrulanmış bankayla karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap
 - 🔦 Fener, 🖼️ galeriden fotoğraf, 💬 yazarak sorma
@@ -54,6 +55,14 @@ Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sı
 - 🧩 **Çoklu model konsensüsü**: 3 OpenRouter + 3 Gemini anahtarı, ücretsiz model havuzu, oy tablosu
 - ⚙️ Ayarlar: **Anahtarları Test Et** (Gemini ve OpenRouter birlikte), model kaskadı, ücretsiz model listesi
 - 📲 PWA: ana ekrana eklenebilir, tam ekran uygulama gibi açılır
+
+## Değişiklikler (v13 — 10 Aralık 2026)
+- **Otomatik çekim**: kamera açılınca otomatik mod kendiliğinden açılır. Görüntü 0,7 sn'de bir
+  karşılaştırılır; kare değişip sabitlenince fotoğraf **kendiliğinden** çekilir. Büyük düğmeye basmak
+  artık gerekmez (düğme isteğe bağlı duruyor).
+- **Cevap kameranın içinde**: büyük harf, model sayısı ve kısa açıklama kamera görüntüsünün üzerinde
+  gösterilir. Sonuç kartı detay için altta kalır.
+- Elle çekimden sonra otomatik mod kendiliğinden devam eder.
 
 ## Değişiklikler (v12 — 9 Aralık 2026)
 - **Yerel model tamamen kaldırıldı**: cihazda çalışan model, WebGPU motoru, model indirme/silme,
