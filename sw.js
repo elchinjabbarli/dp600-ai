@@ -1,9 +1,8 @@
-// DP-600 AI Asistan service worker - 2026.12.09 v11
-// v11: motor-asaması çökmesi kara kutudan tespit edilince otomatik düşük
-//      bellek (CPU) modu — WebGPU'ya 2,3GB kopyalama adımı tamamen atlanır,
-//      aynı model dosyası kullanılır (yeniden indirme yok). Ayarlar'da
-//      GPU/CPU seçici, CPU'da WebGPU zorunluluğu kalkar.
-var CACHE = 'dp600ai-2026.12.09-v11';
+// DP-600 AI Asistan service worker - 2026.12.09 v12
+// v12: yerel model (cihazda indirilen model) tamamen kaldirildi. Uygulama
+//      yalnizca API ile calisir: secili ucretsiz OpenRouter modelleri ve
+//      Gemini anahtarlari ayni soruya paralel gider, cevaplar oylanir.
+var CACHE = 'dp600ai-2026.12.09-v12';
 var BASE = new URL('./', self.location.href);
 var ASSETS = ['', 'index.html', 'bank.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png']
   .map(function (p) { return new URL(p, BASE).href; });
@@ -53,7 +52,7 @@ self.addEventListener('fetch', function (e) {
   }
 
   // 2) Diger dosyalar (ikon, manifest, bank.json, vendor wasm/core): CACHE-FIRST
-  //    vendor/ altindaki buyuk wasm dosyalari ilk istekte cache'e yazilir —
+  //    vendor/ altindaki buyuk dosyalar ilk istekte cache'e yazilir —
   //    sonraki acilislarda internetsiz erisilir.
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then(function (hit) {

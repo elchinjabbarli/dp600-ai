@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DP-600 AI Asistan</title>
-<meta name="description" content="DP-600 sınav sorusunu kameradan okuyup Gemini AI ile anında cevaplayan asistan">
+<meta name="description" content="DP-600 sınav sorusunu kameradan okuyup Gemini + ücretsiz OpenRouter modellerinin ortak oyuyla cevaplayan asistan">
 <meta name="theme-color" content="#0a0f1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
@@ -237,24 +237,34 @@ select{
 .info.warn{border-color:rgba(245,158,11,.4);color:#f3dcae}
 .info b{color:var(--text)}
 
-/* ---------- YEREL GEMMA PANELİ ---------- */
-.gemma-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:8px}
-.gemma-head{display:flex;align-items:center;gap:10px}
-.gemma-head .g-ico{font-size:22px}
-.gemma-head b{font-size:15px}
-.gemma-head .badge{
+/* ---------- ÜCRETSİZ MODEL PANELİ ---------- */
+.mp-panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:8px}
+.mp-head{display:flex;align-items:center;gap:10px}
+.mp-head b{font-size:15px}
+.mp-head .badge{
   margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.6px;border-radius:99px;padding:4px 10px;
   background:rgba(56,189,248,.12);color:#9fd8f8;border:1px solid rgba(56,189,248,.35);
 }
-.gemma-head .badge.ok{background:rgba(34,197,94,.12);color:#a5ecc6;border-color:rgba(34,197,94,.4)}
-.gemma-head .badge.err{background:rgba(239,68,68,.1);color:#f3b1b1;border-color:rgba(239,68,68,.4)}
-.gemma-desc{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:8px}
-.gemma-status{font-size:12.5px;line-height:1.5;margin-top:10px;color:var(--mut)}
-.gemma-status b{color:var(--text)}
-.dl-bar{height:10px;border-radius:99px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:10px}
-.dl-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#38bdf8);border-radius:99px;transition:width .3s}
-.gemma-actions{display:flex;gap:10px;margin-top:12px}
-.gemma-actions .btn{font-size:13.5px;padding:12px 14px}
+.mp-head .badge.ok{background:rgba(34,197,94,.12);color:#a5ecc6;border-color:rgba(34,197,94,.4)}
+.mp-head .badge.err{background:rgba(239,68,68,.1);color:#f3b1b1;border-color:rgba(239,68,68,.4)}
+.mp-desc{font-size:12.5px;color:var(--mut);line-height:1.55;margin-top:8px}
+.mp-list{max-height:300px;overflow:auto;margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--card2)}
+.mp-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-bottom:1px solid rgba(34,48,78,.6);font-size:12.5px;line-height:1.4;cursor:pointer}
+.mp-item:last-child{border-bottom:none}
+.mp-item input{margin:2px 0 0;width:16px;height:16px;flex:none;accent-color:var(--acc)}
+.mp-item .mi-id{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:#cfe3ff;word-break:break-all}
+.mp-item .mi-name{display:block;color:var(--mut);font-size:11px;margin-top:2px;word-break:break-all}
+.mp-item.man .mi-id{color:#fcd9a0}
+.mp-empty{padding:14px;font-size:12.5px;color:var(--mut);line-height:1.5}
+.votes{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+.votes .vh{font-size:11px;font-weight:800;letter-spacing:1.4px;color:var(--mut);padding:9px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.vote-row{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;font-size:12px;border-bottom:1px solid rgba(34,48,78,.5);line-height:1.4}
+.vote-row:last-child{border-bottom:none}
+.vote-row .vl{flex:none;font-family:ui-monospace,Menlo,monospace;font-weight:800;color:var(--acc);min-width:44px}
+.vote-row .vm{color:#cfe3ff;word-break:break-all;flex:1}
+.vote-row.bad .vl{color:#f0a4a4}
+.vote-row.bad .vm{color:#e6c9c9}
+.disp{margin-top:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.45);color:#fcd9a0;border-radius:12px;padding:9px 12px;font-size:12.5px;line-height:1.5}
 
 /* ---------- ALT BAR ---------- */
 .tabbar{
@@ -288,7 +298,7 @@ select{
   <!-- ============ SOR ============ -->
   <section class="tab active" id="tab-camera">
     <div class="banner" id="keyBanner" hidden>
-      <div>🔑 <b>İlk kullanım:</b> Gemini API anahtarlarını gir — aistudio.google.com → Get API key. Birden fazla Gmail hesabın varsa hepsini gir (her satıra bir tane). Anahtarlar sadece bu cihazda saklanır.</div>
+      <div>🔑 <b>İlk kullanım:</b> Ayarlar'da <b>Gemini</b> (aistudio.google.com → Get API key) ve <b>OpenRouter</b> (openrouter.ai/keys) anahtarlarını gir — her satıra bir tane. Anahtarlar sadece bu cihazda saklanır, hiçbir yere gönderilmez.</div>
       <button class="btn primary" id="bannerSet" style="margin-top:10px">Anahtarı Gir → Ayarlar</button>
     </div>
     <div class="stage" id="stage">
@@ -332,55 +342,52 @@ select{
 
   <!-- ============ AYARLAR ============ -->
   <section class="tab" id="tab-settings">
-    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v11 · <span id="swVer">—</span></span></h2>
+    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v12 · 2026.12.09 · <span id="swVer">—</span></span></h2>
 
-    <label class="lbl" for="keysArea">Gemini API Anahtarların — her satıra bir tane (4-5 Gmail hesabı)</label>
-    <textarea id="keysArea" class="keysarea" rows="5" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…&#10;AIza…   ← 3. hesap" spellcheck="false"></textarea>
+    <label class="lbl" for="keysArea">Gemini API Anahtarları — her satıra bir tane (3 Gmail hesabı)</label>
+    <textarea id="keysArea" class="keysarea" rows="3" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…" spellcheck="false"></textarea>
+
+    <label class="lbl" for="orKeys">OpenRouter API Anahtarları — her satıra bir tane (3 hesap)</label>
+    <textarea id="orKeys" class="keysarea" rows="3" placeholder="sk-or-v1-…   ← openrouter.ai/keys" spellcheck="false"></textarea>
+
     <div class="row2">
       <button class="btn" id="btnTest">🔑 Anahtarları Test Et</button>
       <button class="btn primary" id="btnSave">Kaydet</button>
     </div>
     <div id="keyStatus"></div>
 
-    <label class="lbl" for="modelSel">Model Kaskadı</label>
+    <label class="lbl" for="modelSel">Gemini Model Kaskadı</label>
     <select id="modelSel"></select>
-    <p class="hint"><b>⚡ Otomatik (önerilen):</b> en güçlü modelle başlar (Gemini 3.1 Pro → 3.8 Flash → 3.6 Flash → 3 Flash → Flash-Lite…). Çalışmayan anahtarı/modeli otomatik atlar, bir alt ile devam eder.</p>
+    <p class="hint"><b>⚡ Otomatik (önerilen):</b> soru aynı anda seçili ücretsiz OpenRouter modellerine ve Gemini modellerine gider.
+    Her Gemini anahtarı sırayla bir modelle oy verir; çalışmayan anahtar/model otomatik atlanır.</p>
 
-    <label class="lbl">Yerel Gemma — cihazda çalışan, limitsiz model 🆓</label>
-    <div class="gemma-panel" id="gemmaPanel">
-      <div class="gemma-head"><span class="g-ico">🧠</span><b>Gemma 4 E2B (Google)</b><span class="badge" id="gemmaBadge">KAPALI</span></div>
-      <div class="gemma-desc">Model telefonuna <b>bir kez (~2,3 GB)</b> indirilir, sonra tamamen cihazında çalışır —
-      <b>internet, anahtar ve kota gerekmez, limitsizdir</b>. Soru fotoğrafını okuyup cevabı bulur.
-      iPhone 17 ve yeni Android'lerde (WebGPU) hızlı çalışır.</div>
-      <div class="gemma-status" id="gemmaStatus">Durum: henüz yüklenmedi.</div>
-      <div style="margin:8px 0 4px">
-        <label class="lbl" for="engineMode" style="margin:0">Motor modu</label>
-        <select id="engineMode" style="margin-top:4px;width:100%;padding:8px;border-radius:8px;border:1px solid #3a3f4b;background:#232833;color:#e8eaf0">
-          <option value="gpu">⚡ GPU (WebGPU) — en hızlı</option>
-          <option value="cpu">🐢 Düşük bellek (CPU) — yavaş ama sekmeler kapanmaz</option>
-        </select>
-        <div id="engineModeNote" style="font-size:12px;opacity:.7;margin-top:4px"></div>
-      </div>
-      <div class="dl-bar" id="dlBar" hidden><i id="dlFill"></i></div>
-      <div class="gemma-actions">
-        <button class="btn primary" id="gemmaBtn">⬇️ İndir ve Cihazda Çalıştır</button>
-        <button class="btn" id="gemmaDel" hidden>🗑️ Sil</button>
-      </div>
+    <label class="lbl">OpenRouter — ücretsiz modeller (konsensüs) 🆓</label>
+    <div class="mp-panel">
+      <div class="mp-head"><span style="font-size:20px">🧩</span><b>Ücretsiz Model Havuzu</b><span class="badge" id="orBadge">liste yok</span></div>
+      <div class="mp-desc">Soru aynı anda <b>seçili tüm ücretsiz modellere</b> ve Gemini'ye paralel gider. Cevaplar oya dönüşür;
+      çoğunluk kazanır, eşitlikte ilk gelen gösterilir. Ücretli model seçmene gerek yok.</div>
+      <div class="mp-list" id="orList"><div class="mp-empty">Anahtarı kaydet → “🔄 Ücretsiz modelleri yenile”.</div></div>
+      <div class="row2"><button class="btn" id="btnOrRefresh">🔄 Ücretsiz modelleri yenile</button></div>
+      <label class="lbl" for="orManual" style="margin-top:12px">Elle model ekle — her satıra bir model id</label>
+      <textarea id="orManual" class="keysarea" rows="3" placeholder="google/gemma-4-31b-it:free&#10;nvidia/nemotron-3-ultra-550b-a55b:free" spellcheck="false"></textarea>
+      <p class="hint">Yazdığın her model id seçili listeye eklenir. Liste çekilemezse uygulama yine çalışır — elle ekleme her zaman açık.</p>
+      <div id="orStatus" class="kstat" style="display:none"></div>
     </div>
 
     <div class="info warn">
-      <b>⚠️ "Krediler tükendi" (402) hatası alırsan:</b> <b>ai.studio/projects</b> → Billing bölümünden
-      ön ödeme kredisi yükle. Gemini 2.5 Flash çok ucuz: ~0,30 $/milyon token — bir soru ≈ 0,1 kuruş.
+      <b>⚠️ "Krediler tükendi" (402) hatası alırsan:</b> ücretsiz OpenRouter modelleri ve diğer Gemini anahtarların
+      çalışmaya devam eder. Gemini için <b>ai.studio/projects</b> → Billing bölümünden ön ödeme kredisi yükle.
     </div>
     <div class="info">
-      <b>🔑 Anahtar nasıl alınır?</b> Her Gmail hesabınla <b>aistudio.google.com</b> → Get API key.
-      4-5 hesabın varsa hepsinin anahtarını gir — kotası/kredisi biten otomatik atlanır, sıradakine geçilir.
-      Anahtarlar bu cihazda (localStorage) saklanır; siteye veya GitHub'a gönderilmez.
+      <b>🔑 Anahtarlar nereden alınır?</b> Gemini: her Gmail hesabınla <b>aistudio.google.com</b> → Get API key.
+      OpenRouter: <b>openrouter.ai/keys</b> → Create key (ücretsiz modeller için kredi gerekmez).
+      Anahtarlar yalnızca bu cihazda (localStorage) saklanır; hiçbir yere gönderilmez ve repoda yoktur.
     </div>
     <div class="info">
-      <b>🪜 Kaskad nasıl çalışır?</b> Soru önce en güçlü uygun modelle denenir (Gemini 3.1 Pro → 3.8 Flash
-      → 3.6 Flash → 3 Flash → Flash-Lite). Bir anahtar kotası bitince diğer anahtar, bir model çalışmayınca bir alt model denenir.
-      Son başarılı kombinasyon hatırlanır — sonraki sorular anında gider.
+      <b>🧩 Konsensüs nasıl çalışır?</b> Soru aynı anda seçili tüm ücretsiz OpenRouter modellerine (3 anahtar arasında
+      rotasyonla) ve Gemini modellerine (3 anahtar arasında rotasyonla) gider. Her cevap harf(ler)e indirilir ve oylanır.
+      Hepsi aynıysa harf doğrudan yazılır; değilse en çok oy alan harf, güven yüzdesi ve oy tablosu gösterilir.
+      Model başına 20 sn, toplam 25 sn beklenir; 429/kota/401 alan anahtar o soru için atlanır. Bankada olan soru yine bankadan cevaplanır.
     </div>
     <div class="info">
       <b>📲 Ana ekrana ekle:</b> iPhone: Paylaş → <b>Ana Ekrana Ekle</b> · Android Chrome: ⋮ → <b>Uygulamayı yükle</b>.
@@ -431,7 +438,7 @@ var MODEL_LABELS = {
 };
 var FALLBACK_MODELS = ['gemini-3.8-flash','gemini-3.6-flash','gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-flash-latest','gemini-3.1-pro-preview','gemini-2.5-flash-lite'];
 var BANK = [{"key": "qd84894b8c15c0d67", "number": 6, "text": "An organization uses Microsoft Fabric for data analytics solutions.\nYou need to protect sensitive data within a Microsoft Fabric lakehouse from unauthorized access.\nEach correct answer presents part of the solution. Which two actions should you take?", "type": null, "choices": null, "correct_answers": ["Apply sensitivity labels.", "Implement row-level security."], "rationale": "Applying sensitivity labels is crucial as it helps identify and protect sensitive information, ensuring compliance and security. Implementing row-level security is effective because it restricts data access based on user roles, providing granular control over who can view or manipulate specific data. Workspace roles and item-level permissions for access is not ideal for protecting sensitive data as it lacks the necessary granularity for securing sensitive information.", "links": ["Explore end-to-end analytics with Microsoft Fabric - Training | Microsoft Learn", "Secure data access in Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q17ea3b627768e227", "number": 39, "text": "You are designing a Microsoft Power BI semantic model that will contain 50 different measures, such as Sales Amount, Order Quantity, and Refund Amount.\nFor each measure, you need to create the same set of time intelligence calculations such as month-to-date, year-to-date, and year-over-year change.\nThe solution must minimize administrative effort.\nWhat should you do?", "type": null, "choices": null, "correct_answers": ["Create a calculation group."], "rationale": "Calculation groups are an efficient way to reduce the number of measures in the semantic model by grouping common measure expressions. The main benefit of using calculation groups is to reduce the overall number of measures that must be created and maintained.", "links": ["Design scalable semantic models"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd732b2b997cbd0d7", "number": 24, "text": "You are designing a semantic model for a Microsoft Power BI report. You have a table named Employee that contains the following columns: EmployeeID, EmployeeName, and EmployeePosition. You have a table named Contract that contains the following columns: EmployeeID and ContractType.\nYou plan to denormalize both tables and include the ContractType attribute.\nYou need to ensure that all the rows in the Employee table are preserved and include any matching rows from the Contract table.\nWhich type of join should you specify in the Power Query Merge queries transformation?", "type": null, "choices": null, "correct_answers": ["Left outer"], "rationale": "A left outer join keeps all the rows from the left table (Employee) and brings any matching rows from the right table (Contract). A Left Anti Join will keep only rows from the left table and exclude any matching rows from the right table. An inner join brings only matching rows from both the left and right tables, while a cross join returns the Cartesian product of the rows in both tables.", "links": ["Left outer join - Power Query | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q83f4b6aaa3777386", "number": 38, "text": "You are developing a large semantic model.\nYou have a fact table that contains 500 million rows. Most analytic queries will target aggregated data, but some users must still be able to view data on a detailed level.\nYou plan to create a composite model and implement user-defined aggregations.\nWhich three storage modes should you use for each type of table? Each correct answer presents part of the solution.", "type": null, "choices": null, "correct_answers": ["Aggregated tables should use Import mode.", "The detailed fact table should use DirectQuery mode.", "Dimension tables should use Dual mode."], "rationale": "When using ser-defined aggregations, the detailed fact table must be in DirectQuery mode. It is recommended to set the storage mode to Import for aggregated tables because of the performance, while dimension tables should be set to Dual mode to avoid the limitations of limited relationships", "links": ["User-defined aggregations - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd7f2f643c32ea91c", "number": 40, "text": "You are working on a Microsoft Power BI report based on a Power BI semantic model that contains the following tables:\nSales (SalesAmount,OrderDateKey,ShipDateKey)\nDate (DateKey, Date, Month, Quarter, Year)\nYou have connected the Date table to the Sales table on DateKey to OrderDateKey with a 1-to-many active relationship. You have connected the Date table to the Sales table on DateKey to ShipDateKey with a 1-to-many inactive relationship.\nYou need to create two measures that calculate Sales Amount Ordered and Sales Amount Shipped so that you can place them side-by-side in a table visual and analyze them by Year.\nHow should you create the measures?", "type": null, "choices": null, "correct_answers": ["Sales Ordered =\nSUM ( 'Sales'[SalesAmount] )\nSales Shipped =\nCALCULATE (\nSUM ( 'Sales'[SalesAmount] ),\nUSERELATIONSHIP ( 'Date'[DateKey], 'Sales'[ShipDateKey] )\n)"], "rationale": "In this example, the Date dimension is a role-playing dimension. Sales has an active relationship with Date based on OrderedDate, which means that Sales Amount based on Order Date can be calculated by a simple SUM function. Sales has an inactive relationship with Date based on ShippedDate. To create calculations based on inactive relationships, you can use the USERELATIONSHIP function and specify the two columns that are used in the existing inactive relationship. The RELATED function returns a value from \"one\" side of a relationship.", "links": ["Active vs inactive relationship guidance - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd9c445c5e0e2a31b", "number": 27, "text": "You have a complex Microsoft Power BI report that retrieves data from a Microsoft SQL Server database.\nYou plan to use Power Query Editor to apply a series of transformations to shape the data.\nYou need to make sure to use transformations that ensure that query folding is still in place.\nWhich transformation prevents query folding?", "type": null, "choices": null, "correct_answers": ["Adding index columns"], "rationale": "Unlike Pivot/Unpivot, as well as Keep rows transformations, adding the index column transformation in Power Query will always prevent the query from folding.", "links": ["Query folding - Power Query | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q3f9016e77e2beb6e", "number": 12, "text": "You have a Fabric deployment pipeline that has the following stages:\nDevelopment\nTest\nProduction\nThe Development workspace contains a lakehouse named SalesLH. SalesLH contains an internal OneLake shortcut that points to a table in another lakehouse in the same workspace.\nYou need to deploy SalesLH to Test by using the deployment pipeline.\nWhat should you do?", "type": null, "choices": null, "correct_answers": ["Create the tables, folders, and files referenced by the shortcut in the target workspace before the deployment."], "rationale": "Objective:\n1.2 Maintain the analytics development lifecycle\nWhat This Item Tests:\nCreate and configure deployment pipelines\nAdditional Reading:\nIDEAS journey to a modern data platform with Microsoft Fabric - from petabytes to insights\nFabric governance and security baselines\nRationale:\nCreating the tables, folders, and files referenced by the internal OneLake shortcut in the target workspace ensures that the shortcut resolves correctly after deployment because internal shortcuts require that the target object exist in the destination workspace. Git integration manages source control for workspace artifacts but does not resolve missing shortcut targets during the deployment pipeline run. Mapping the lakehouse dependency to another upstream lakehouse does not automatically create the referenced tables and folders required by the shortcut. Variable libraries are not used to remap OneLake shortcut targets during deployment.", "links": ["Lakehouse git integration and deployment pipelines"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qdc52dfa96d976e92", "number": 33, "text": "You have a Fabric lakehouse named SalesLH that contains a table named SalesOrderDetail. SalesOrderDetail contains the following columns:\nSalesOrderID (int)\nLineTotal (decimal)\nThe SQL analytics endpoint is used to run read-only T-SQL queries.\nYou need to write a query that meets the following requirements:\nReturns one row per SalesOrderID\nCalculates SUM(LineTotal) as a subtotal\nReturns only groups where the subtotal is greater than 100000.00\nWhich T-SQL clause should you use to filter the aggregated results?", "type": null, "choices": null, "correct_answers": ["HAVING"], "rationale": "Objective:\n2.3 Query and analyze data\nWhat This Item Tests:\nSelect, filter, and aggregate data by using SQL\nAdditional Reading:\nQuery and analyze lakehouse data\nRationale:\nThe HAVING clause filters results after aggregation, making it the correct clause to apply conditions to grouped results such as SUM(LineTotal). The WHERE clause filters rows before aggregation and, therefore, cannot reference aggregate results. ORDER BY only sorts query results and does not filter them. DISTINCT removes duplicate rows but does not filter aggregated groups.", "links": ["SELECT - HAVING clause (Transact-SQL)"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qb7aa18449db74556", "number": 25, "text": "You have a Fabric lakehouse that contains a Fabric notebook. The notebook contains a PySpark DataFrame with order data from a source system. The DataFrame contains a column named InvoiceDate.\nYou need to add a column named InvoiceYear that will hold only the Year value of the InvoiceDate.\nWhich PySpark method should you use?", "type": null, "choices": null, "correct_answers": ["withColumn"], "rationale": "The method to add new columns to a DataFrame is withColumn.", "links": ["Lakehouse tutorial - Prepare and transform data in the lakehouse - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qb2c2f7d94f6863d2", "number": 21, "text": "You have a Fabric lakehouse that contains a managed Delta table named Product.\nYou plan to analyze the data by using a Fabric notebook and PySpark.\nYou load the data to a DataFrame by running the following code.\ndf = spark.sql(\"SELECT * FROM Product\")\nYou need to display the top 100 rows from the DataFrame.\nWhich PySpark command should you run?", "type": null, "choices": null, "correct_answers": ["display(df.limit(100))"], "rationale": "The display PySpark method is used to display data in a DataFrame. To limit the data displayed, limit(100) can be specified.", "links": ["Work with data in a Spark dataframe - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q63799b527fe1e6e3", "number": 47, "text": "You have a Fabric semantic model in Import storage mode. The model contains a table named Sales. Sales contains three years of data and a column named TransactionDate (datetime).\nRefreshing the table takes more than three hours.\nYou need to ensure that scheduled refresh processes only new and updated rows.\nWhat should you do in Microsoft Power BI Desktop?", "type": null, "choices": null, "correct_answers": ["In Power Query, configure incremental refresh for the table."], "rationale": "Objective:\n3.2 Optimize enterprise-scale semantic models\nWhat This Item Tests:\nAdditional Reading:\nRationale:\nIncremental refresh requires defining the RangeStart and RangeEnd parameters, applying them as a filter on the date column in Power Query, and configuring an incremental refresh policy for the table. This enables refresh operations to process only new and changed partitions. Enabling large semantic model storage format increases model capacity but does not change the refresh behavior. Creating partitions manually does not enable service-managed incremental refresh. Converting the model to DirectQuery removes the import refresh scenario rather than optimizing it.", "links": ["Implement incremental refresh for semantic models", "Data refresh in Power BI"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qeaa88019e33b8718", "number": 18, "text": "You have a Fabric tenant that contains a lakehouse named Lakehouse1.\nA notebook named Notebook1 is used to ingest data from an external data source named Externaldata1 into Lakehouse1. A notebook named Notebook2 is used to transform the data in the lakehouse.\nYou create a pipeline named Pipeline1 to first run Notebook1 to ingest data then on success Notebook2 to transform.\nYou need to configure a schedule that runs the process daily at 7:00AM.\nOn which object should you configure the schedule?", "type": null, "choices": null, "correct_answers": ["Pipeline1"], "rationale": "Scheduling on the external datasource does not affect the load. Lakehouse1 doesn't have scheduling.\nNotebook1 has scheduling but it is a per notebook configuration and will not ensure both notebooks run one after the other. Pipeline scheduling allows scheduling and running both.", "links": ["Data pipeline runs - Microsoft Fabric | Microsoft Learn", "Use Data Factory pipelines in Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q913a0052f57b9e94", "number": 15, "text": "You have a Fabric tenant that contains a lakehouse named Lakehouse1.\nYou have a large 1 TB dataset in an external data source.\nYou need to recommend a method to ingest the dataset into Lakehouse1. The solution must provide the highest throughput. The solution must be suitable for developers who prefer the low-code/no-code option.\nWhat should you recommend?", "type": null, "choices": null, "correct_answers": ["Use the Copy data activity of a pipeline to copy the data."], "rationale": "Dataflow Gen2 is a low code / no code option to ingest data but for straight bulk copy of data is not as efficient for large data size as the copy data activity.\nUsing Lakehouse explorer allows for low code no code but is not good for high throughput and also assumes the data is in files in the first part but the external source has not been defined.\nNotebooks are efficient however these are not a low code/no code option.", "links": ["Options to get data into the Lakehouse – Microsoft Fabric | Microsoft Learn", "Ingest data with Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q254e1cbde2f6684e", "number": 46, "text": "You have a Fabric tenant that contains a lakehouse named Lakehouse1.\nYou have an external Snowflake database that contains a table with 200 million rows.\nYou need to use a data pipeline to migrate the database to Lakehouse1.\nWhat is the most performant (fastest) method for ingesting data this large (200 million rows) by using a data pipeline?", "type": null, "choices": null, "correct_answers": ["Data Pipeline (Copy data)"], "rationale": "Copy data is the fastest and most direct method for migrating data from one system to another, with no transformations applied.\nHow to copy data using copy activity - Microsoft Fabric | Microsoft Learn", "links": ["Ingest data with Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q22f15aa4018ad20e", "number": 16, "text": "You have a Fabric tenant that contains a lakehouse named Lakehouse1.\nYou need to ingest data into Lakehouse1 from a large Azure SQL Database table that contains more than 500 million records. The data must be ingested without applying any additional transformations. The solution must minimize costs and administrative effort.\nWhat should you use to ingest the data?", "type": null, "choices": null, "correct_answers": ["a pipeline with the Copy data activity"], "rationale": "When ingesting a large data source without applying transformations, the recommended method is to use the Copy data activity in pipelines. Notebooks are recommended for complex data transformations, whereas Dataflow Gen2 is suitable for smaller data and/or specific connectors. Stored procedures are not available in lakehouse they are a warehouse feature so no a valid option.", "links": ["Options to get data into the Lakehouse - Microsoft Fabric | Microsoft Learn", "Ingest data with Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q3439b4c726b8cff0", "number": 30, "text": "You have a Fabric tenant that contains a lakehouse named Lakehouse1.\nYou plan to use Dataflow Gen2 to ingest and transform data from an Azure SQL Database into Lakehouse1.\nWhich language should you use to transform the data in the dataflow?", "type": null, "choices": null, "correct_answers": ["M"], "rationale": "When ingesting data by using Dataflow Gen2, you get the same surface area as in Microsoft Power Query. This assumes that you will use the M language for data manipulation, no matter which data source you are connecting to.", "links": ["Explore Dataflows (Gen2) in Microsoft Fabric - Training | Microsoft Learn", "What is Power Query? - Power Query | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q90553f462d0f73ac", "number": 19, "text": "You have a Fabric tenant that contains a warehouse named Warehouse1.\nYou have a large 1 TB dataset in an external data source.\nYou need to recommend a method to ingest the dataset into Warehouse1. The solution must provide the highest throughput and support a low-code/no-code development model.\nWhat should you recommend?", "type": null, "choices": null, "correct_answers": ["Copy data activity"], "rationale": "The Copy data activity provides the highest throughput data ingestion and is considered low-code/no-code. Dataflow Gen2 is a great tool for transformations; however, for large data ingestions without any transformations, the Copy data activity performs best. Shortcuts do not move data. Spark notebooks are considered code-first.", "links": ["https://learn.microsoft.com/en-us/fabric/data-warehouse/ingest-dataIngesting data into the warehouse - Microsoft Fabric | Microsoft Learn", "Ingest data with Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qbb4dc4df779e6d21", "number": 17, "text": "You have a Fabric tenant that contains a workspace named Workspace1. Workspace1 contains a data pipeline named Pipeline1 that runs in the US-West Azure region. Workspace1 also contains a semantic model named SemanticModel1 and a warehouse named Warehouse1.\nYou need to ensure that Pipeline1 runs at midnight (12:00 AM), and that the schedule is set to the UTC-0 time zone.\nHow should you configure the schedule for Pipeline1?", "type": null, "choices": null, "correct_answers": ["For Pipeline1, set the scheduler time zone to UTC-0."], "rationale": "The data pipeline artifact in the workspace has its own time zone setting that applies to only that data pipeline. This is where you need to configure the UTC time zone that will apply to only the data pipeline.", "links": ["Data pipeline runs - Microsoft Fabric | Microsoft Learn", "Use Data Factory pipelines in Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q8a8a39357b330cb6", "number": 48, "text": "You have a Fabric tenant that contains a workspace named Workspace1. Workspace1 contains a lakehouse named Lakehouse1.\nYou open a notebook in Lakehouse1 and attach it to a Spark session.\nYou plan to start a new notebook in Lakehouse1 and attach it to the same Spark session. However, you notice that the New high concurrency session option is unavailable, and the only available option is Standard session.\nYou need to ensure that the high concurrency mode for notebooks is enabled.\nWhere can you check the high concurrency mode?", "type": null, "choices": null, "correct_answers": ["Workspace settings"], "rationale": "The high concurrency mode for Fabric notebooks is set at the workspace level. It is on by default; however, it can be turned off in scenarios where notebooks require dedicated compute resources.", "links": ["Configure high concurrency mode for notebooks - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q7dd87fe4ff4328b8", "number": 2, "text": "You have a Fabric tenant that contains a workspace named Workspace1. Workspace1 contains a lakehouse, a data pipeline, a notebook, and several Microsoft Power BI reports.\nA user named User1 plans to use SQL to access the lakehouse to analyze data. User1 must have the following access:\nUser1 must have read-only access to the lakehouse.\nUser1 must NOT be able to access the rest of the items in Workspace1.\nUser1 must NOT be able to use Spark to query the underlying files in the lakehouse.\nYou need to configure access for User1.\nWhat should you do?", "type": null, "choices": null, "correct_answers": ["Share the lakehouse with User1 directly and select Read all SQL E ndpoint data."], "rationale": "Since the user only needs access to the lakehouse and not the other items in the workspace, you should share the lakehouse directly and select Read all SQL Endpoint data. The user should not be added as a member of the workspace. All members of the workspace, even viewers, will be able to open all Power BI reports in the workspace. The SQL analytics endpoint itself cannot be shared directly; the Share options only show for the lakehouse.", "links": ["Lakehouse sharing and permission management - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q74734808e373824b", "number": 11, "text": "You have a Fabric tenant that contains the following workspaces:\nDev: Used by data engineers to update a lakehouse and a Microsoft Power BI semantic model\nProd: Used by business users to consume reports\nPreProd: Used for validation before release\nYour organization uses Azure DevOps for code reviews and requires version control and a complete change history for workspace items.\nWhich workspace setting should you enable?", "type": null, "choices": null, "correct_answers": ["Git integration"], "rationale": "Objective:\n1.2 Maintain the analytics development lifecycle\nWhat This Item Tests:\nConfigure version control for a workspace\nAdditional Reading:\nUnderstand the Fabric Architecture\nRationale:\nGit integration enables version control, change tracking, and integration with Azure DevOps for code reviews and lifecycle management of Fabric workspace items; Workspace Identity is used for authentication scenarios; Outbound Networking controls connectivity settings; Spark workload settings configure compute behavior and are unrelated to version control.", "links": ["Enable and use Microsoft Fabric"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qb61d572c3cbec1f9", "number": 20, "text": "You have a Fabric tenant.\nYour company has 1 TB of legacy accounting data stored in an Azure Data Lake Storage Gen2 account. The data is queried only once a year for a few ad-hoc reports that submit very selective queries.\nYou plan to create a Fabric lakehouse or warehouse to store company sales data. Developers must be able to build reports from the lakehouse or warehouse based on the sales data. The developers must also be able to do ad-hoc analysis of the legacy data at the end of each year.\nYou need to recommend which Fabric architecture to create and the process for integrating the accounting data into Fabric. The solution must minimize administrative effort and costs.\nWhat should you recommend?", "type": null, "choices": null, "correct_answers": ["Ingest the sales data into the Fabric lakehouse and set up a shortcut to the legacy accounting data in the storage account."], "rationale": "Since the legacy accounting data is only accessed once a year for a few ad-hoc queries that are highly selective, there is no need to move the data into a Fabric workspace. Shortcuts enable the querying of remote data without having to move the data. Shortcuts are only supported in a Fabric lakehouse. While you can add the SQL endpoint of a lakehouse to a warehouse for cross database querying, that is not the simplest method. The simplest method is to use a shortcut.", "links": ["OneLake shortcuts - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qef96ac9f7de59bdf", "number": 42, "text": "You have a Fabric warehouse named Warehouse1 that contains customer status information.\nYou plan to implement a dimensional model in Warehouse1. The solution must meet the following requirements:\nBe able to perform point-in-time analysis.\nWhenever a customer’s status changes, the change must be persisted in a table named DimCustomer, and a new row is added to include the timestamp of the status change.\nWhich type of dimension should you choose for dimCustomer?", "type": null, "choices": null, "correct_answers": ["type 2 slowly changing dimension (SCD)"], "rationale": "Type 2 SCD keeps multiple versions of the same business entity, by adding a new row whenever change occurs. It’s often implemented by including a timestamp to allow for point-in-time analysis. Type 1 SCD overwrites the previous value with the new one. Type 0 SCD doesn’t track changes at all, whereas Type 3 SCD stores two versions of the dimension member as separate columns.", "links": ["Choose between slowly changing dimension types - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q486fb710b8d80ff9", "number": 49, "text": "You have a Fabric warehouse named Warehouse1.\nYou discover a SQL query that performs poorly, and you notice that table statistics are out of date.\nYou need to manually update the statistics to improve query performance for the table.\nWhich column statistics should you update?", "type": null, "choices": null, "correct_answers": ["columns used in GROUP BY clauses"], "rationale": "When manually creating/updating statistics for optimizing query performance, you should focus on columns used in JOIN, ORDER BY, and GROUP BY clauses.", "links": ["Statistics - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qa0e1ca2bd77af6b1", "number": 43, "text": "You have a Fabric warehouse that contains the following tables:\nCustomer\nDate\nProduct\nStore\nSalesTransactions\nYou are building a Microsoft Power BI semantic model that must support filtering and grouping by product, customer, store, and date.\nYou need to implement a star schema that improves query performance and summarizes measures by related descriptive attributes.\nWhich table should you configure as the fact table?", "type": null, "choices": null, "correct_answers": ["SalesTransactions"], "rationale": "Objective:\n3.1 Design and build semantic models\nWhat This Item Tests:\nAdditional Reading:\nRationale:\nSalesTransactions should be the fact table because it contains the transactional events and additive measures, such as Quantity and SalesAmount, along with foreign keys to descriptive entities such as product, customer, store, and date. DimProduct, DimCustomer, and DimDate should be dimension tables because they store descriptive attributes used to filter and group the facts rather than the transactional measures themselves.", "links": ["Implement a star schema for a semantic model", "Dimensional modeling in Fabric Data Warehouse", "Introduction", "Power BI semantic models in Microsoft Fabric", "Introduction", "Summary", "Semantic model best practices for data agent"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q188157215ff4025f", "number": 31, "text": "You have a Fabric warehouse that contains the following tables:\nSales (DateKey, ProductKey, SalesAmount)\nProduct(ProductKey,ProductName)\nDate (DateKey, Day, Month, Year)\nThere is a 1-to-many relationship between the Date and Sales tables on DateKey. There is a 1-to-many relationship between the Product and Sales tables on ProductKey.\nYou begin to write the following SQL query to analyze the Sales data by ProductName and Year, but only for products that have a yearly SalesAmount of more than $10000.\nSelect p.ProductName,  d.Year, Sum(s.SalesAmount)\nFrom Sales s\nLEFT JOIN DimProduct p on s.ProductKey = p.ProductKey\nLEFT JOIN DimDate d on s.DateKey = d.DateKey\nYou need to complete the query to meet the requirements.\nHow should you complete the query?", "type": null, "choices": null, "correct_answers": ["GROUP BY p.ProductName, d.Year\nHAVING SUM(s.SalesAmount) > 10000"], "rationale": "The GroupBY columns must match the columns used in the SELECT statement. Using WHERE will eliminate individual sales records that has a daily SalesAmount that is larger than 10,000. The goal is to remove records for which the total SalesAmount for a year is larger than 10,000. This can be achieved by using HAVING since it works on the result of the GroupBy.", "links": ["HAVING (Transact-SQL) - SQL Server | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qe996dbd4ab136226", "number": 34, "text": "You have a Fabric warehouse that contains the following tables:\nTrip (TripDateID, PassengerCount)\nDate (DateID, Day, Month, Quarter, Year)\nYou plan to use the visual Query Editor in Warehouse explorer to write a SQL statement that summarizes the number of passengers by year.\nWhich transformations should you use?", "type": null, "choices": null, "correct_answers": ["Choose Merge queries to join Trip and Date, and then use GroupBy."], "rationale": "The Merge transformation joins two tables. The Append transformation performs an equivalent of a union in SQL. Once two tables are joined, you must select the required columns from the second table by clicking the Expand icon in front of the table in the result set. The final step can be achieved by using a GroupBy transformation.", "links": ["Data warehouse tutorial - create a query with the visual query builder - Microsoft Fabric | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qe33cfc0f417afd96", "number": 26, "text": "You have a Fabric warehouse that contains two tables named FactSales and dimGeography. The dimGeography table has a primary key column named GeographyKey. The FactSales table has a foreign key column named GeographyKey.\nYou create a Dataflow Gen2 query and add the tables as queries.\nYou plan to use the Diagram view to visually transform the data.\nYou need to join the two queries so that you retain all the rows in FactSales even if there are no matching rows for them in dimGeography.\nWhat should you do after you select FactSales?", "type": null, "choices": null, "correct_answers": ["Use Merge queries as new transformation with join kind set to Left outer and FactSales as the left table and dimGeography as the right table."], "rationale": "Using the Diagram view, you can join two existing queries by using the Merge Queries as new transformation. A left join keeps all the rows from the left table even when there is no match for them in the right table. The Append queries as new transformation adds the queries to each other like a Union operation.\nCreate your first Microsoft Fabric Dataflow Gen2 - Microsoft Fabric | Microsoft Learn", "links": [], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q7492e964caeede57", "number": 8, "text": "You have a Fabric workspace named Sales-Prod that is assigned to a Fabric capacity. The workspace contains a semantic model named SalesModel that is used by production Microsoft Power BI reports.\nUsers of an external tool cannot deploy metadata changes to SalesModel.\nWhat should you configure?", "type": null, "choices": null, "correct_answers": ["Set the XMLA endpoint to Read Write on the capacity that hosts the workspace."], "rationale": "Objective:\n1.2 Maintain the analytics development lifecycle\nWhat This Item Tests:\nDeploy and manage semantic models by using the XMLA endpoint\nAdditional Reading:\nRationale:\nSetting the XMLA endpoint to Read Write enables external tools to deploy metadata changes to semantic models in a Fabric capacity; Downloading and republishing a PBIX file is not required for metadata deployment and disrupts the development lifecycle; Tenant settings for creating Fabric items are unrelated to XMLA access; Granting Admin permissions alone does not enable write operations without the XMLA endpoint set to Read Write.", "links": ["Troubleshoot XMLA endpoint connectivity"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qe4009243068afcc4", "number": 9, "text": "You have a Fabric workspace named Workspace1 that contains a semantic model and a report.\nYou plan to connect Workspace1 to a Git repository named Repo1 and enable version control. Repo1 will be used to manage and maintain the contents of Workspace1.\nYou need to ensure that other users can collaborate on the semantic model and the report. The solution must minimize development effort.\nWhat should you do?", "type": null, "choices": null, "correct_answers": ["From Workspace1, create a branch and a new workspace."], "rationale": "You should create a branch and a new workspace from Workspace1 because Fabric’s Git integration supports collaborative development by allowing users to work in isolated branches that are mapped to their own workspaces. This approach enables multiple users to modify the semantic model and report independently while using Repo1 for version control, all with minimal development effort and configuration. Committing alone does not establish collaborative workflows, Power BI Desktop projects are not required for workspace-level version control in Fabric, and Fabric does not support connecting workspaces directly to local folders.", "links": ["Implement version control and Git integration"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q59b729231e858e5d", "number": 10, "text": "You have a Fabric workspace that contains a certified Microsoft Power BI semantic model named SalesCore.\nAuthors must start new reports that meet the following requirements:\nContain no embedded data.\nInclude company branding.\nContain a preconfigured slicer placement.\nHave a standard report layout and configuration.\nYou need to create a reusable report template for the authors.\nWhat should you create?", "type": null, "choices": null, "correct_answers": ["a Power BI template file (.pbit)"], "rationale": "Objective:\n1.2 Maintain the analytics development lifecycle\nWhat This Item Tests:\nCreate and update reusable assets, including Power BI template (.pbit) files, Power BI data source (.pbids) files, and shared semantic models\nAdditional Reading:Power BI implementation planning: Develop content and manage changes\nRationale:\nA Power BI template file (.pbit) provides a reusable report definition that includes layout, visuals, branding, and configuration without embedding data; A .pbids file contains only connection information and does not define report layout; A .pbix file includes embedded data and is not suitable as a reusable template; A .pbip project is intended for source control and development workflows, not for distributing standardized report templates to authors.", "links": ["Microsoft Fabric adoption roadmap: Mentoring and user enablement"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q329ad90962bb1be4", "number": 23, "text": "You have a Fabric workspace that contains a complex semantic model for a Microsoft Power BI report.\nYou need to optimize the semantic model for analytical queries and use denormalization to reduce the model complexity and the number of joins between tables.\nWhich tables should you denormalize?", "type": null, "choices": null, "correct_answers": ["Snowflaked dimension tables"], "rationale": "A Snowflake dimension is a set of normalized tables for a single business entity. Implementing a proper star schema usually requires denormalizing the set of tables to create a single table that contains all the necessary attributes.", "links": ["Understand star schema and the importance for Power BI - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd7f39ee5825032ac", "number": 36, "text": "You have a Fabric workspace that contains a KQL database with a table named requests. The table contains the following columns:\ntimestamp (datetime)\nsuccess (bool)\nduration (real)\ncloud_RoleName (string)\nYou need to write a KQL query that returns results from the last 24 hours. The query must meet the following requirements.:\nInclude one row per hour per cloud role.\nInclude the number of failed requests.\nInclude the average duration of failed requests.\nWhich query should you use?", "type": null, "choices": null, "correct_answers": ["requests\n| where timestamp > ago(24h)\n| where success == false\n| summarize failedCount = count(), avgDuration = avg(duration) by bin(timestamp, 1h), cloud_RoleName"], "rationale": "Objective:\n2.3 Query and analyze data\nWhat This Item Tests:\nSelect, filter, and aggregate data by using KQL\nAdditional Reading:\nWrite basic KQL queries\nKusto Query Language\nTutorial: Learn common operators\nRationale:\nThe correct query filters the last 24 hours of data, filters failed requests (success == false), and uses summarize with bin(timestamp, 1h) and cloud_RoleName to return one row per hour per service, including the count of failed requests and the average duration. Filtering after aggregation (option B) is invalid because success is unavailable after summarize. Option C incorrectly attempts to compute aggregates inside the project, which does not support aggregation functions. Option D aggregates only by service and does not produce hourly results.", "links": ["Introduction"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q4d6998bc9155d22d", "number": 1, "text": "You have a Fabric workspace that contains a lakehouse named Lakehouse1.\nA user named User1 plans to use Lakehouse explorer to read Lakehouse1 data.\nYou need to assign a workspace role to User1. The solution must follow the principle of least privilege.\nWhich workspace role should you assign to User1?", "type": null, "choices": null, "correct_answers": ["Contributor"], "rationale": "To read the data from a Fabric lakehouse by using Lakehouse explorer, users must be assigned roles of either Admin, Member, or Contributor. However, respecting the least privileged principle, a user must be assigned the Contributor role. The viewer role does not provide permission to read the lakehouse data through Lakehouse explorer.\nRoles in workspaces in Microsoft Fabric - Microsoft Fabric | Microsoft Learn", "links": ["Implement a Lakehouse with Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q9803c30059367523", "number": 50, "text": "You have a Fabric workspace that contains a lakehouse named Lakehouse1. Lakehouse1 contains a table named FactSales that is ingested by using a Dataflow Gen2 query.\nThere are several applied steps and transformations applied to FactSales during the ingestion process.\nYou notice that due to the number of Power Query transformations, there are occasional timeout issues for the dataflow.\nYou need to recommend a solution to prevent the timeout issues.\nYou have already confirmed that the query cannot be further optimized and that changing the refresh time does not improve the timeout issues.\nWhich additional action should you recommend?", "type": null, "choices": null, "correct_answers": ["Create a second dataflow that ingests the FactSales table with no additional transformations, and then connect the original dataflow to transform the FactSales data by using this second dataflow."], "rationale": null, "links": [], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q977c71137faaaff6", "number": 28, "text": "You have a Fabric workspace that contains a Microsoft Power BI report.\nYou need to modify the column names in the Power BI report without changing the original names in the underlying Delta table.\nWhich warehouse object should you create?", "type": null, "choices": null, "correct_answers": ["view"], "rationale": "A view provides a convenient way to encapsulate additional query logic, such as renaming columns, filtering, aggregating, etc. Views contain only a query definition and do not change the underlying tables.", "links": ["CREATE VIEW (Transact-SQL) - SQL Server | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q25de69012e0cf3c0", "number": 13, "text": "You have a Fabric workspace that contains a semantic model and five reports that use the model.\nYou plan to share the semantic model with another workspace and use the model in five additional reports in the new workspace.\nYou need to analyze the downstream dependencies of the semantic model. The solution must minimize administrative effort.\nFrom the workspace, you open the semantic model.\nWhat should you do next?", "type": null, "choices": null, "correct_answers": ["Select Impact analysis."], "rationale": "You should select Impact analysis because it automatically identifies and summarizes all downstream dependencies of the semantic model, including reports and usage across workspaces, which is essential before sharing the model and reusing it in additional reports. Impact analysis provides a clear view of affected items and dependency scope with minimal administrative effort, whereas Lineage offers a more manual, visual relationship view without consolidated impact insights, Security is focused on permissions, and View related does not provide a comprehensive dependency or impact assessment.", "links": ["Impact analysis"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q7e318f08fed94b51", "number": 22, "text": "You have a Microsoft Power BI report named Sales that uses a Microsoft Excel file as a data source. Data is imported as one flat table. The table contains the following columns: ProductID, ProductColor, ProductName, ProductCategory and SalesAmount.\nYou need to create an optimal fact table data model by using a star schema.\nWhich two columns should remain part of the new fact tables? Each correct answer presents part of the solution.", "type": null, "choices": null, "correct_answers": ["ProductID", "SalesAmount"], "rationale": "When designing a dimensional model, all the attributes that describe the business entity (in this case, a product is a business entity) should be stored in the dimension table, whereas the fact table should store observations or events. In a well-designed star schema, a fact table consists only of numeric measure columns and foreign keys to dimension tables (in this case ProductID is the foreign key).", "links": ["Understand star schema and the importance for Power BI - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q43be05a0b3729881", "number": 45, "text": "You have a Microsoft Power BI report page that takes longer than expected to display all its visuals.\nYou need to identify which report element consumes most of the rendering time. The solution must minimize administrative effort and how long it takes to capture the rendering information of each element on the report page.\nWhat should you use?", "type": null, "choices": null, "correct_answers": ["Performance analyzer"], "rationale": "Performance analyzer is a built-in feature in Power BI Desktop that captures the performance information of each element on the report page. DAX Studio can be used to analyze DAX queries, whereas Tabular Editor does not capture the rendering time at all.", "links": ["Use Performance Analyzer to examine report element performance in Power BI Desktop - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd5fc73d9892e0e3b", "number": 37, "text": "You have a Microsoft Power BI report that contains a table visual. The visual contains three DAX measures named Sales, Units, and Customers.\nYou need to apply logic-based DAX formatting to the Sales measure. The solution must minimize administrative effort and prevent the modification of the other two measures.\nHow should you apply the logic?", "type": null, "choices": null, "correct_answers": ["Use dynamic measure formatting."], "rationale": "Dynamic measure formatting is the simplest and most effective way to add logic-based formatting to a single measure. Calculation groups can add logic-based formatting, but these are applied at the visual, page, or report level, and cannot be easily added to single measures.", "links": ["Create dynamic format strings for measures in Power BI Desktop - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qc786c2b7d2627109", "number": 32, "text": "You have a table named Sales that contains the following columns:\nOrder_ID\nCustomer_ID\nProduct_ID\nQuantity\nSales_Date\nYou need to write a SQL statement to find the total number of products sold for each Product_ID in January 2024.\nWhat should you run?", "type": null, "choices": null, "correct_answers": ["SELECT Product_ID, SUM(Quantity)\nFROM Sales\nWHERE MONTH(Sales_Date) = 1 AND YEAR(Sales_Date) = 2024\nGROUP BY Product_ID"], "rationale": "The following SQL statement is the only one that correctly filters to sales for January 2024 for each product, with a total sum of the sales amount.\nFROM Sales\nWHERE MONTH(Sales_Date) = 1 AND YEAR(Sales_Date) = 2024\nGROUP BY Product_ID", "links": ["SELECT Product_ID, SUM(Quantity)", "WHERE (Transact-SQL) - SQL Server | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qf76ab73285ffd7b7", "number": 44, "text": "You have an Azure SQL database.\nYou have a Microsoft Power BI report connected to a semantic model that uses a DirectQuery connection to the database.\nYou need to reduce the number of queries sent to the database when a user is interacting with the report by using filters and/or slicers.\nWhat should you do?", "type": null, "choices": null, "correct_answers": ["Add apply buttons to all the basic filters."], "rationale": "Adding apply buttons will pause all requests to the Azure SQL database until you finalize your filter and/or slicer selections. Then a single request can be sent once the apply button is selected. The other options will not change the number of unique query requests sent to the database.", "links": ["Create Apply all and Clear all slicers buttons in reports - Power BI | Microsoft Learn", "DirectQuery optimization scenarios with the Optimize ribbon in Power BI Desktop - Power BI | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q6d659aa4b229be83", "number": 35, "text": "You use Microsoft Fabric for data warehousing with data in FactSales and DimProduct tables.\nYou need to generate a monthly report summarizing sales by product category using the visual query editor.\nEach correct answer presents part of the solution. Which two actions should you take?", "type": null, "choices": null, "correct_answers": ["Add FactSales and DimProduct tables.", "Merge FactSales and DimProduct on ProductKey."], "rationale": "To create a report showing total sales for each product category by month, you must first drag and drop the FactSales and DimProduct tables onto the canvas to set up the query environment. Then, use the Merge queries as new operator to join these tables on ProductKey, which is essential for aggregating sales data by product category. Sorting or filtering for specific sales amounts are not necessary steps for this task. Selecting ProductCategory and summing SalesAmount after merging tables seems complete but misses enabling load for DimProduct.", "links": ["Explore the visual query editor - Training | Microsoft Learn", "Explore Dataflows Gen2 in Microsoft Fabric - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q731622b11567f10c", "number": 29, "text": "You use Microsoft Power BI Desktop to connect to data stored in a CSV file.\nYou need to use Power Query Editor to identify the percentage of valid records in a column before loading the data to a report.\nWhich Power Query option should you use?", "type": null, "choices": null, "correct_answers": ["Column quality"], "rationale": "A percentage of valid records in the column is displayed when you enable Column quality. Column distribution provides an overview of the value frequency and distribution in a column. Column profile provides statistical data about values in a column.", "links": ["Profile data in Power BI - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qa9f6febcf74d94ba", "number": 41, "text": "You use Tabular Editor 2 to perform advanced data processing of the largest tables in a Microsoft Power BI semantic model.\nYou need to load data to a table without rebuilding hierarchies and relationships and without recalculating calculated columns and measures.\nWhich process mode should you use?", "type": null, "choices": null, "correct_answers": ["Process Data"], "rationale": "Process Data loads data to a table without rebuilding hierarchies or relationships or recalculating calculated columns and measures. With Process Default, hierarchies, calculated columns, and relationships are built or rebuilt (recalculated). Process Defrag defragments the auxiliary table indexes, while Process Recalc recalculates hierarchies, relationships, and calculated columns on a database level.", "links": ["Process Database, Table, or Partition (Analysis Services) | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q2bd5902dd9a3dff6", "number": 3, "text": "Your company is using Microsoft Fabric to manage its data warehousing needs. The data includes sensitive customer information that must be protected according to regulatory requirements.\nYou need to protect sensitive data from unauthorized access while allowing authorized users to perform their tasks efficiently.\nEach correct answer presents part of the solution. Which three actions should you take?", "type": null, "choices": null, "correct_answers": ["Apply sensitivity labels.", "Implement object-level security.", "Use Microsoft Entra ID groups for user permissions."], "rationale": "Applying sensitivity labels, implementing object-level security, and using Microsoft Entra ID groups are effective strategies to protect sensitive data while allowing authorized users to perform their tasks efficiently. These measures ensure compliance with regulatory requirements and streamline permission management. Revoking all user permissions temporarily would disrupt legitimate access, while granting all users the Viewer role could prevent users from performing necessary tasks due to insufficient permissions.", "links": ["Explore end-to-end analytics with Microsoft Fabric - Training | Microsoft Learn", "Implement column-level security - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qeabd60c45aadf829", "number": 7, "text": "Your company uses Microsoft Fabric for data analytics and needs to ensure that only specific users can access certain report data based on their roles.\nYou need to configure security settings to control access to the data within the report.\nWhat should you configure?", "type": null, "choices": null, "correct_answers": ["Configure row-level security."], "rationale": "To control dataset access based on user roles, configuring row-level security settings is crucial as it ensures that only authorized users can view specific data. Assigning workspace roles manages access at a broader level but does not provide the necessary granularity for row-level security. Configuring sensitivity labels is related to data protection and compliance, but it does not directly control dataset access based on user roles. Configuring item-level access is too broad as that would provide access the the report itself but not the report data within it.", "links": ["Explore data teams and Microsoft Fabric - Training | Microsoft Learn", "Govern data in Fabric - Training | Microsoft Learn", "Enable and use Microsoft Fabric - Training | Microsoft Learn", "Manage Fabric security - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qd76aca73b74c466c", "number": 14, "text": "Your organization plans to implement a data ingestion solution using Microsoft Fabric. The data sources include Azure Data Lake Storage Gen2 and Azure Blob Storage, with data formats in CSV and Parquet.\nYou need to ensure efficient data ingestion and processing with adaptability for future transformations.\nEach correct answer presents part of the solution. Which three actions should you take?", "type": null, "choices": null, "correct_answers": ["Create a data pipeline.", "Create a Dataflow Gen2.", "Use the copy data activity."], "rationale": "Implementing data pipelines is essential as they provide a code-free or low-code environment to orchestrate complex data workflows, automating and scheduling data ingestion tasks for consistent data flow. Using the COPY statement is crucial for high-throughput data ingestion from Microsoft Azure storage accounts, efficiently handling large volumes of data in CSV and Parquet formats. Using dataflows is beneficial for code-free data transformation before ingestion, ensuring data quality by cleaning and preparing data. Storing data in Azure SQL Database is not suitable for high-throughput data ingestion scenarios, as it is not optimized for such purposes. Azure Synapse Analytics, while powerful for analytics and data warehousing, is not specifically designed for the data ingestion processes required in this context.", "links": ["Load data using T-SQL - Training | Microsoft Learn", "Use the Copy Data activity - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "q852e47795b3dd9c4", "number": 4, "text": "Your organization uses Microsoft Fabric for data analytics solutions, including sensitive financial information that must be protected to comply with regulatory standards.\nYou need to restrict user access based on their role and protect certain sensitive data within the data warehouse.\nEach correct answer presents part of the solution. Which three actions should you take?", "type": null, "choices": null, "correct_answers": ["Apply sensitivity labels.", "Implement row-level security.", "Use dynamic data masking."], "rationale": "Applying sensitivity labels is essential for classifying and protecting sensitive data, ensuring compliance with organizational policies and regulatory standards. Implementing row-level security enhances data privacy by allowing users to access only the data they are authorized to view, thus maintaining control over sensitive information. Using dynamic data masking further protects sensitive data by preventing unauthorized viewing, while still allowing necessary analysis. Endorsing the warehouse will indicate that it's trustworthy, but doesn't protect the data. Granting authorized users the Viewer role might seem like a safe option but does not ensure that only authorized users can access sensitive data.", "links": ["Explore end-to-end analytics with Microsoft Fabric - Training | Microsoft Learn", "Secure a Microsoft Fabric data warehouse - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}, {"key": "qbec6d43df04cc593", "number": 5, "text": "Your organization uses Microsoft Fabric to manage data analytics solutions. The team manages sensitive data within a data warehouse.\nYou need to implement security measures to limit access to certain data elements without affecting the application layer.\nEach correct answer presents part of the solution. Which three actions should you take?", "type": null, "choices": null, "correct_answers": ["Apply dynamic data masking.", "Implement column-level security.", "Use row-level security."], "rationale": "To restrict access to specific columns and rows without affecting the application layer, implementing column-level security, row-level security, and dynamic data masking are necessary. Column-level security limits access to specific columns, ensuring only authorized users can view sensitive information. Row-level security ensures users can only access rows they are authorized to see, enhancing data privacy and control. Dynamic data masking helps prevent unauthorized viewing of sensitive data by masking it in query results, without changing the actual data. Assigning workspace roles and item-level permissions only apply to access to the lakehouse, not the rows and columns within.", "links": ["Explore end-to-end analytics with Microsoft Fabric - Training | Microsoft Learn", "Secure a Microsoft Fabric data warehouse - Training | Microsoft Learn"], "first_seen": "uploaded-summary", "seen_count": 1}];
-var session = { sticky: null, keys: {}, discovered: {} };
+  var session = { sticky: null, keys: {}, discovered: {}, orKeys: {} };
 
 function $(s){ return document.querySelector(s); }
 function parseKeys(v){
@@ -725,7 +732,7 @@ function summaryError(keys){
   }
   return 'Tüm anahtarlar tükendi: ' + parts.join(' · ') + '.';
 }
-function callGemini(key, model, parts){
+function callGemini(key, model, parts, timeoutMs){
   // Gemini 3+ modellerde temperature kaldirildi ve dusunme (thinking) tokenleri
   // maxOutputTokens icinden harcaniyor — bu yuzden bütçe artirildi.
   // Ayrica cevap 'thought: true' parcalarinda donebiliyor; cikarida birlestirilir.
@@ -734,7 +741,7 @@ function callGemini(key, model, parts){
   if(/2\.5-flash/.test(model) && !isV3) gen.thinkingConfig = { thinkingBudget: 0 };
   if(isV3) gen.thinkingConfig = { thinkingLevel: 'low' }; // hizli ve ucuz tut, kaliteyi koru
   // Takilan istek sonsuza beklemesin: pro modellere 75 sn, digerlerine 45 sn
-  var ms = /pro/.test(model) ? 75000 : 45000;
+  var ms = timeoutMs || (/pro/.test(model) ? 75000 : 45000);
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, ms) : null;
   function done(){ if(timer){ clearTimeout(timer); timer = null; } }
@@ -790,88 +797,256 @@ function callGemini(key, model, parts){
 }
 function runAI(b64, text){
   if(busy) return;
-  var keys = getKeys();
-  var hasGemma = !!(localLLM.engine);
-  if(!keys.length && !hasGemma){
-    showError('Gemini anahtarı girilmemiş. Ayarlar → anahtar kutusuna Google AI Studio\'dan (aistudio.google.com → Get API key) aldığın anahtarlarını yapıştır — her satıra bir tane, 4-5 Gmail hesabının hepsini girebilirsin. Anahtarlar sadece bu cihazda saklanır.');
+  var gk = getKeys(), ok = getOrKeys(), sel = getOrSel();
+  if(!gk.length && (!ok.length || !sel.length)){
+    showError('API anahtarı girilmemiş. Ayarlar → Gemini (aistudio.google.com → Get API key) ve OpenRouter (openrouter.ai/keys) anahtarlarını yapıştır. Anahtarlar sadece bu cihazda saklanır.');
     return;
   }
   busy = true;
   showLoading(true);
-  setLoader('AI soruyu okuyor…');
-  var finish = function(fn, arg, arg2){
+  setLoader('Modeller soruyu okuyor…');
+  var finish = function(fn, arg){
     busy = false;
     showLoading(false);
-    fn(arg, arg2);
+    fn(arg);
   };
   askAI(b64, text, {
     onProgress: setLoader,
-    onDone: function(r, att){ finish(renderAI, r, att); },
+    onDone: function(r){ finish(renderAI, r); },
     onErr: function(e){ finish(showError, e && e.message); }
   });
 }
 
-/* ============ PAYLASILAN AI KASKADI (normal + canli mod ortak) ============ */
+/* ============ PAYLASILAN KONSENSUS AKISI (normal + canli mod ortak) ============ */
+var VOTE_TIMEOUT = 20000;   // model basina
+var VOTE_TOTAL = 25000;     // toplam bekleme
+
+function geminiVoteModels(){
+  var sel = getModel();
+  var list = sel === 'auto' ? MODEL_CASCADE.slice(0, 3) : [ sel ];
+  return list.length ? list : MODEL_CASCADE.slice(0, 3);
+}
+function lettersOf(ans){
+  var uniq = [];
+  String(ans || '').toUpperCase().replace(/[^A-Z]/g, '').split('').forEach(function(c){
+    if(c >= 'A' && c <= 'E' && uniq.indexOf(c) < 0) uniq.push(c);
+  });
+  return uniq.sort().join('');
+}
+function callOpenRouter(key, model, b64, text){
+  var content = [];
+  if(b64) content.push({ type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + b64 } });
+  content.push({ type: 'text', text: (text ? text : 'Read the DP-600 exam question in this photo.') + '\n\nReply with the JSON object only.' });
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, VOTE_TIMEOUT) : null;
+  function done(){ if(timer){ clearTimeout(timer); timer = null; } }
+  return fetch(OR_BASE + 'chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key, 'X-Title': 'DP-600 AI Asistan' },
+    body: JSON.stringify({
+      model: model,
+      messages: [ { role: 'system', content: SYS }, { role: 'user', content: content } ],
+      temperature: 0,
+      max_tokens: 1600
+    }),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(res){
+    done();
+    if(!res.ok){
+      return res.json().catch(function(){}).then(function(d){
+        var msg = String((d && d.error && (d.error.message || d.error)) || '');
+        var e = new Error('HTTP ' + res.status + (msg ? ': ' + msg.slice(0, 80) : ''));
+        e.status = res.status;
+        e.rawMsg = msg;
+        throw e;
+      });
+    }
+    return res.json();
+  }).then(function(data){
+    done();
+    var ch = data && data.choices && data.choices[0];
+    var txt = ch && ch.message && ch.message.content;
+    if(Array.isArray(txt)) txt = txt.map(function(p){ return (p && p.text) || ''; }).join('');
+    var r = parseLoose(txt);
+    if(!r || r.found === false) throw new Error('cevap okunamadı');
+    return r;
+  }).catch(function(e){
+    done();
+    if(e && (e.name === 'AbortError' || /abort/i.test(String((e && e.message) || '')))){
+      var t = new Error('zaman aşımı (' + Math.round(VOTE_TIMEOUT / 1000) + ' sn)');
+      t.status = 'timeout';
+      throw t;
+    }
+    throw e;
+  });
+}
+function orKeyState(k){
+  if(!session.orKeys[k]) session.orKeys[k] = { dead: false, until: 0 };
+  return session.orKeys[k];
+}
+function noteOrFail(key, e){
+  var s = orKeyState(key), st = e && e.status;
+  if(st === 401 || st === 403) s.dead = true;
+  else if(st === 429) s.until = Date.now() + 45000;
+}
+function orKeyOrder(){
+  return getOrKeys().filter(function(k){
+    var s = session.orKeys[k];
+    return !(s && s.dead);
+  }).sort(function(a, b){
+    var sa = session.orKeys[a], sb = session.orKeys[b];
+    return ((sa && sa.until) || 0) - ((sb && sb.until) || 0);
+  });
+}
+function orVoter(task){
+  var keys = orKeyOrder();
+  if(!keys.length) return Promise.reject(new Error('OpenRouter anahtarı yok'));
+  var start = Math.abs(task.keyIndex || 0) % keys.length, i = 0, lastErr = null;
+  function next(){
+    if(i >= keys.length) return Promise.reject(lastErr || new Error('tüm OpenRouter anahtarları hata verdi'));
+    var k = keys[(start + i) % keys.length];
+    i++;
+    var st = orKeyState(k);
+    if(st.dead) return next();
+    return callOpenRouter(k, task.model, task.b64, task.text).then(function(r){
+      return { letters: lettersOf(r.answer), r: r, key: k };
+    }).catch(function(e){
+      lastErr = e;
+      noteOrFail(k, e);
+      return next();
+    });
+  }
+  return next();
+}
+function geminiVoter(task){
+  var keys = getKeys().filter(function(k){ return !(session.keys[k] && session.keys[k].dead); });
+  if(!keys.length) return Promise.reject(new Error('Gemini anahtarı yok'));
+  var mods = geminiVoteModels();
+  var attempts = [];
+  for(var mi = 0; mi < mods.length; mi++){
+    attempts.push({ key: keys[(task.keyIndex || 0) % keys.length], model: mods[(mi + (task.modelIndex || 0)) % mods.length] });
+  }
+  var extra = [];
+  attempts.forEach(function(a){
+    keys.forEach(function(k){ if(k !== a.key) extra.push({ key: k, model: a.model }); });
+  });
+  var list = attempts.concat(extra), i = 0, lastErr = null;
+  function next(){
+    if(i >= list.length) return Promise.reject(lastErr || new Error('tüm Gemini denemeleri başarısız'));
+    var a = list[i++];
+    var s = keyState(a.key);
+    if(s.dead) return next();
+    var mu = s.modelUntil && s.modelUntil[a.model];
+    if(mu && Date.now() < mu) return next();
+    if(s.modelBlocked[a.model]) return next();
+    return callGemini(a.key, a.model, task.parts, VOTE_TIMEOUT).then(function(r){
+      return { letters: lettersOf(r.answer), r: r, key: a.key, model: a.model };
+    }).catch(function(e){
+      lastErr = e;
+      try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
+      return next();
+    });
+  }
+  return next();
+}
+function failMessage(fails){
+  var firsts = [];
+  fails.forEach(function(f){ if(firsts.indexOf(f.err) < 0) firsts.push(f.err); });
+  var hint = '';
+  if(fails.some(function(f){ return /401|403|geçersiz|invalid|unauthor/i.test(f.err); })) hint = ' Anahtarları Ayarlar\'dan kontrol et.';
+  else if(fails.some(function(f){ return /429|kota|limit|rate/i.test(f.err); })) hint = ' Kota/hız sınırı doldu — biraz sonra tekrar dene ya da başka anahtar ekle.';
+  else if(fails.some(function(f){ return /zaman|timeout|abort/i.test(f.err); })) hint = ' Modeller ' + Math.round(VOTE_TOTAL / 1000) + ' saniyede cevap vermedi — tekrar dene.';
+  return 'Hiçbir modelden cevap alınamadı.' + hint + ' (' + fails.length + ' model denendi; ilk hata: ' + String(firsts[0] || '-').slice(0, 90) + ')';
+}
+function buildConsensus(votes, fails, total){
+  var map = {}, order = [];
+  votes.forEach(function(v){
+    var key = v.letters || '?';
+    if(!map[key]){ map[key] = []; order.push(key); }
+    map[key].push(v);
+  });
+  order.sort(function(a, b){ return map[b].length - map[a].length; });
+  var winner = order[0] || '?';
+  var list = map[winner] || [];
+  var same = list.length;
+  var pick = null;
+  list.forEach(function(v){ if(!pick || (!pick.explanation_tr && v.r.explanation_tr)) pick = v.r; });
+  pick = pick || {};
+  return {
+    src: 'consensus',
+    found: true,
+    answer: winner,
+    answer_texts: pick.answer_texts || [],
+    explanation_tr: pick.explanation_tr || '',
+    question_text: pick.question_text || '',
+    options: pick.options || [],
+    confidence: Math.max(0, Math.min(1, same / (total || 1))),
+    vote: {
+      winner: winner,
+      same: same,
+      total: total,
+      disputed: order.length > 1,
+      votes: votes.map(function(v){ return { label: v.label, letters: v.letters }; }),
+      fails: fails
+    }
+  };
+}
+function voteTableHTML(v){
+  var rows = v.votes.map(function(x){
+    return '<div class="vote-row"><span class="vl">' + esc(x.letters || '?') + '</span><span class="vm">' + esc(x.label) + '</span></div>';
+  }).join('');
+  var bad = v.fails.map(function(f){
+    return '<div class="vote-row bad"><span class="vl">✗</span><span class="vm">' + esc(f.label) + ' — ' + esc(String(f.err || 'hata').slice(0, 70)) + '</span></div>';
+  }).join('');
+  return '<div class="votes"><div class="vh"><span>MODEL OYLARI</span><span>' + v.same + ' / ' + v.total + ' aynı</span></div>' + rows + bad + '</div>';
+}
 function askAI(b64, text, cb){
-  var keys = getKeys();
-  var models = getModel() === 'auto' ? MODEL_CASCADE.slice() : [ getModel() ];
+  var gk = getKeys();
+  var sel = getOrSel();
+  var orKeys = getOrKeys();
+  var tasks = [];
   var parts = [];
   if(b64) parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } });
   parts.push({ text: text ? text : 'Read the exam question in this photo and answer it. Reply with the JSON object only.' });
-
-  // 1) Yerel Gemma (limitsiz) — anahtar yoksa veya localOnce aciksa once bunu dene
-  var useLocalFirst = localLLM.engine && (!keys.length || localStorage.getItem('dp600_localfirst') !== '0');
-  function tryLocal(){
-    if(!localLLM.engine) return Promise.reject(new Error('no-local'));
-    return localAsk(b64, text).then(function(r){
-      if(r) { r.src = 'gemma'; return r; }
-      throw new Error('no-local');
+  if(gk.length){
+    var gm = geminiVoteModels();
+    gk.forEach(function(k, i){
+      tasks.push({ kind: 'gemini', keyIndex: i, modelIndex: i, parts: parts, label: 'Gemini · ' + shortModel(gm[i % gm.length]) });
     });
   }
-  function tryApi(){
-    var attempts = buildAttempts(keys, models);
-    var i = 0, tried = 0;
-    var runStart = Date.now();
-    return new Promise(function(resolve, reject){
-      function next(){
-        if(i >= attempts.length){ reject(new Error(summaryError(keys))); return; }
-        if(Date.now() - runStart > 120000){ reject(new Error('Cevap alınamadı — süre doldu. İnternet bağlantını kontrol edip tekrar dene.')); return; }
-        var a = attempts[i++];
-        var s = keyState(a.key);
-        if(s.dead) return next();
-        var mu = s.modelUntil && s.modelUntil[a.model];
-        if(mu && Date.now() < mu) return next();
-        if(s.modelBlocked[a.model]) return next();
-        var disc = session.discovered[a.key];
-        if(disc && disc.length && disc.indexOf(a.model) < 0) return next();
-        tried++;
-        if(cb && cb.onProgress) cb.onProgress('AI soruyu okuyor · ' + shortModel(a.model) + (tried > 1 ? ' (' + tried + '. deneme)' : ''));
-        callGemini(a.key, a.model, parts).then(function(r){
-          session.sticky = a;
-          resolve(r);
-        }).catch(function(e){
-          try { noteAttemptFail(a.key, a.model, e || {}); } catch(err){}
-          next();
-        });
-      }
-      try { next(); } catch(err){ reject(new Error('Beklenmeyen bir hata oluştu — tekrar dene.')); }
+  if(orKeys.length && sel.length){
+    sel.forEach(function(id, i){
+      tasks.push({ kind: 'or', model: id, keyIndex: i, b64: b64, text: text, label: id });
     });
   }
-  if(useLocalFirst){
-    tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){
-      if(!keys.length){ cb.onErr(new Error('Yerel Gemma bu soruyu okuyamadı ve Gemini anahtarı girilmemiş. Ayarlar\'dan anahtar gir ya da fotoğrafı daha net çek.')); return; }
-      tryApi().then(function(r){ cb.onDone(r); }).catch(function(e){ cb.onErr(e); });
-    });
-  } else if(keys.length){
-    tryApi().then(function(r){ cb.onDone(r); }).catch(function(e){
-      // API tukendiyse ve yerel model varsa son sans olarak dene
-      if(localLLM.engine){
-        tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){ cb.onErr(e); });
-      } else cb.onErr(e);
-    });
-  } else {
-    tryLocal().then(function(r){ cb.onDone(r); }).catch(function(){ cb.onErr(new Error('Gemini anahtarı girilmemiş ve yerel Gemma hazır değil.')); });
+  if(!tasks.length){
+    cb.onErr(new Error('Kullanılabilir model yok. Ayarlar\'dan anahtar gir ve ücretsiz modelleri yenile.'));
+    return;
   }
+  var votes = [], fails = [], settled = 0, finished = false, timer = null;
+  function finish(){
+    if(finished) return;
+    finished = true;
+    if(timer){ clearTimeout(timer); timer = null; }
+    if(!votes.length){ cb.onErr(new Error(failMessage(fails))); return; }
+    cb.onDone(buildConsensus(votes, fails, tasks.length));
+  }
+  timer = setTimeout(finish, VOTE_TOTAL);
+  tasks.forEach(function(t){
+    var p = (t.kind === 'or' ? orVoter(t) : geminiVoter(t));
+    p.then(function(v){
+      if(finished) return;
+      votes.push({ label: t.label, letters: v.letters, r: v.r });
+    }).catch(function(e){
+      if(finished) return;
+      fails.push({ label: t.label, err: (e && e.message) || 'hata' });
+    }).then(function(){
+      settled++;
+      if(finished) return;
+      if(cb && cb.onProgress) cb.onProgress('Cevaplar toplanıyor… ' + settled + '/' + tasks.length);
+      if(settled >= tasks.length) finish();
+    });
+  });
 }
 
 /* ============================ SONUÇLAR ============================ */
@@ -892,7 +1067,7 @@ function answersAgree(r, bq){
     return rts.some(function(ra){ return sim(toks(ra), bt) >= 0.45; });
   });
 }
-function renderAI(r, att, keys){
+function renderAI(r){
   var box = $('#result');
   if(!r || r.found === false){
     box.innerHTML = '<div class="card err"><h3>Soru bulunamadı</h3><p>Fotoğrafta net bir sınav sorusu göremedim. Daha yakın çek, ışığı arttır ya da soruyu yazarak sor.</p><div class="err-actions"><button class="btn primary" id="btnNew">↺ Tekrar Çek</button></div></div>';
@@ -911,7 +1086,7 @@ function renderAI(r, att, keys){
       bankNote = '<div class="banknote warn"><b>⚠ Banka cevabı farklı — bankayı esas al:</b><div class="pills">' + bq.correct_answers.map(pillHTML).join('') + '</div></div>';
     }
   } else {
-    bankNote = '<div class="banknote info">ℹ Bu soru bankada yok — cevap ' + (r.src === 'gemma' ? 'cihazındaki Gemma 4 modelinden' : 'Gemini AI\'dan') + '.</div>';
+    bankNote = '<div class="banknote info">ℹ Bu soru bankada yok — cevabı ücretsiz modellerin ortak oyu verdi (Gemini + OpenRouter).</div>';
   }
   var optsHTML = (r.options || []).map(function(o){
     var L = (String(o).trim().charAt(0) || '').toUpperCase();
@@ -919,10 +1094,8 @@ function renderAI(r, att, keys){
     return '<div class="opt' + (sel ? ' sel' : '') + '">' + esc(o) + '</div>';
   }).join('');
   var meta = '';
-  if(r.src === 'gemma'){
-    meta = '<div class="model-tag">🧠 Gemma 4 E2B · cihazında çalıştı — kotasız, internetsiz</div>';
-  } else if(att){
-    meta = '<div class="model-tag">⚡ ' + esc(shortModel(att.model)) + ' · Anahtar ' + (keys.indexOf(att.key) + 1) + ' cevapladı</div>';
+  if(r.vote){
+    meta = '<div class="model-tag">🧩 Konsensüs · ' + r.vote.same + '/' + r.vote.total + ' model aynı</div>';
   }
   var conf = Math.max(0, Math.min(1, Number(r.confidence) || 0));
   box.innerHTML =
@@ -931,9 +1104,11 @@ function renderAI(r, att, keys){
       '<div class="res-letters">' + (letters.length ? letters.map(function(l){ return '<span class="big">' + l + '</span>'; }).join('') : '<span class="big">?</span>') + '</div>' +
       meta +
       ((r.answer_texts && r.answer_texts.length) ? '<div class="pills">' + r.answer_texts.map(pillHTML).join('') + '</div>' : '') +
-      '<div class="conf"><div class="conf-bar"><i style="width:' + Math.round(conf * 100) + '%"></i></div><span>Güven: ' + Math.round(conf * 100) + '%</span></div>' +
+      '<div class="conf"><div class="conf-bar"><i style="width:' + Math.round(conf * 100) + '%"></i></div><span>Güven: %' + Math.round(conf * 100) + (r.vote ? ' (' + r.vote.same + '/' + r.vote.total + ' model aynı)' : '') + '</span></div>' +
+      ((r.vote && r.vote.disputed) ? '<div class="disp">⚠ <b>Tartışmalı</b> — modeller aynı cevabı vermedi. En çok oy alan: ' + esc(r.vote.winner) + ' (%' + Math.round(conf * 100) + ')</div>' : '') +
       ((r.question_text) ? '<details class="qd"><summary>AI\'nin okuduğu soru ve seçenekler</summary><div class="qtext">' + esc(r.question_text) + '</div><div class="opts">' + optsHTML + '</div></details>' : '') +
       ((r.explanation_tr) ? '<div class="expl"><b>Açıklama:</b> ' + esc(r.explanation_tr) + '</div>' : '') +
+      (r.vote ? voteTableHTML(r.vote) : '') +
       bankNote +
       '<div class="res-actions"><button class="btn primary" id="btnNew">↺ Yeni Soru</button></div>' +
     '</div>';
@@ -975,334 +1150,6 @@ function resetAll(){
     startCam();
   }
 }
-
-/* ============================ YEREL GEMMA (LiteRT-LM) ============================ */
-/* Gemma 4 E2B modeli cihazda, WebGPU uzerinde calisir. Indirilen ~2,2 GB model
-   Origin Private File System (OPFS) icinde cache'lenir; bir kez indirilir.
-   Web icin ozel dosya: gemma-4-E2B-it-gpu.litertlm (HF model kartinda belirtilmis). */
-var localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0, mode: null };
-// Motor modu ('gpu' | 'cpu'). Kullanici tercihi localStorage'da; motor-asaması
-// COKME tespit edilirse otomatik 'cpu' yazilir (bir dahaki deneme düşük bellekle
-// kurulur — WebGPU'ya 2,3GB kopyalama adimi tamamen atlanir).
-function gemmaEngineMode(){ return localStorage.getItem('dp600_engine_mode') || 'gpu'; }
-function gemmaSetMode(m){
-  localStorage.setItem('dp600_engine_mode', m);
-  if(localLLM.loaded && localLLM.mode !== m){
-    // motor calisirken modu degistirildi — yeniden kur
-    localLLM.loaded = false;
-    localLLM.conv = null;
-    try { if(localLLM.engine) localLLM.engine.delete(); } catch(e){}
-    localLLM.engine = null;
-    gemmaLoad();
-  } else {
-    renderEngineModeUI();
-  }
-}
-function renderEngineModeUI(){
-  var sel = $('#engineMode');
-  if(sel) sel.value = gemmaEngineMode();
-  var note = $('#engineModeNote');
-  if(note) note.textContent = gemmaEngineMode() === 'cpu'
-    ? 'Düşük bellek (CPU): sekmelerin kapanmadığı güvenli mod. Daha yavaş cevap verir (5-15x). WebGPU bellek kopyası yapılmaz.'
-    : 'GPU (WebGPU): en hızlı mod. Model kuruluşunda WebGPU belleğine ~1,8 GB kopya ister — sekmeler kapandıysa bu mod yüzündendir, CPU seç.';
-}
-// gemmaBusy: indirme/motor kurulumu SIRASINDA sw controllerchange reload
-// korumasi icin. gemmaLoad/gemmaDownloadToOPFS girisinde acilir, cikisinda kapanir.
-function gemmaBusyOn(){ window.__gemmaBusy = true; }
-function gemmaBusyOff(){ window.__gemmaBusy = false; }
-var GEMMA_FILE = 'gemma4-e2b.litertlm';
-var GEMMA_URL = 'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it-gpu.litertlm';
-var GEMMA_SIZE = 2340870772; // byte — ilerleme yuzdesi icin
-
-function gemmaUI(state, statusHTML){
-  var badge = $('#gemmaBadge'), st = $('#gemmaStatus');
-  var map = {
-    off:   ['KAPALI', ''],
-    ok:    ['✓ HAZIR', 'ok'],
-    err:   ['HATA', 'err'],
-    busy:  ['YÜKLENİYOR…', '']
-  };
-  var m = map[state] || map.off;
-  badge.textContent = m[0];
-  badge.className = 'badge' + (m[1] ? ' ' + m[1] : '');
-  if(statusHTML != null) st.innerHTML = statusHTML;
-}
-function gemmaProgress(pct, txt){
-  var bar = $('#dlBar'), fill = $('#dlFill');
-  bar.hidden = false;
-  fill.style.width = Math.min(100, Math.max(0, pct)) + '%';
-  if(txt) gemmaUI('busy', txt);
-}
-function flightLog(step, note){
-  // Ucus kayitcisi (kara kutu): her kritik adimi localStorage'a yazar.
-  // Sekme cokerse (iOS jetsam) kayit kalir; yeniden acilista hangi adimda
-  // oldugumuz gorunur -> neden kapaniyor kanitla tespit edilir.
-  try {
-    var prev = [];
-    try { prev = JSON.parse(localStorage.getItem('dp600_flight') || '[]'); } catch(e){}
-    prev.push({ s: step, t: Date.now(), n: note || '' });
-    if(prev.length > 40) prev = prev.slice(-40);
-    localStorage.setItem('dp600_flight', JSON.stringify(prev));
-  } catch(e){}
-}
-function flightCrashReport(){
-  // Onceki deneme yarim kaldiysa (motor kurulurken sekme kapandiysa) raporu
-  // dondurur. Kapanmayi yaratan adim budur — bu olmadan nedenini bilemezdik.
-  try {
-    var arr = JSON.parse(localStorage.getItem('dp600_flight') || '[]');
-    if(!arr.length) return null;
-    // son 30 dk icinde bir adim varsa ve 'conversation-ready' ile bitmiyorsa:
-    // sekme kapanmadan once orada takildi demektir
-    var last = arr[arr.length - 1];
-    var secsAgo = Math.round((Date.now() - last.t) / 1000);
-    if(secsAgo > 1800) return null;   // eski kayit (30dk+) — gormezden gel
-    if(last.s === 'engine:conversation-ready') return null;   // basariliydi
-    var seq = arr.slice(-6).map(function(x){ return x.s; }).join(' → ');
-    return { step: last.s, seq: seq, secsAgo: secsAgo };
-  } catch(e){ return null; }
-}
-function crashHTML(crash){
-  var engineCrash = /^engine:(?!conversation-ready)/.test(crash.step);
-  return '<b>⚡ Önceki deneme bu adımda kesildi</b> (sayfa ' + crash.secsAgo + ' sn önce kapandı): <code>' + esc(crash.step) + '</code>' +
-    '<div style="opacity:.7;margin:4px 0;font-size:12px">' + esc(crash.seq) + '</div>' +
-    (engineCrash
-      ? '<div style="margin:4px 0">MOTOR AŞAMASI: model WebGPU belleğine kopyalanırken telefon belleği yetmemiş — sekmeyi işletim sistemi kapatmış. <b>Bir dahaki deneme otomatik düşük bellek (CPU) modunda kurulur</b> (yeniden indirme yok, aynı dosya).</div>'
-      : '');
-}
-async function opfsModelFile(){
-  // OPFS'teki model dosyasini dondurur. Tam+isaretli ise File, yarim ise
-  // {partial}, ESKI bozuk indirme ise {stale}.
-  // Isaret ('dp600_gemma_v2') sirali-yazim kodu indirmeyi TAMAMLAYINCA
-  // yazilir. Eski surumun fire-and-forget yazmasiyle inmis dosya tam boyutta
-  // gorunebilir ama icerigi bozuktur -> 'stale' doner, cagiran siler.
-  try {
-    var root = await navigator.storage.getDirectory();
-    var fh = await root.getFileHandle(GEMMA_FILE, { create: false });
-    var f = await fh.getFile();
-    if(f.size === GEMMA_SIZE){
-      if(localStorage.getItem('dp600_gemma_v2') === '1') return f;
-      return { stale: true, size: f.size, fh: fh };
-    }
-    if(f.size > 0) return { partial: true, size: f.size, fh: fh };
-  } catch(e){}
-  return null;
-}
-async function gemmaDownloadToOPFS(){
-  // Modeli OPFS'e SIRALI (await'li) yazar. Fire-and-forget yazma dosyayi
-  // bozuyordu -> motor 'Error fetching data' ile cokuyordu. Yarim dosya varsa
-  // HTTP Range ile kaldigi yerden devam eder.
-  var root = await navigator.storage.getDirectory();
-  var fh = await root.getFileHandle(GEMMA_FILE, { create: true });
-  var existing = (await fh.getFile()).size;
-  var startAt = 0;
-  if(existing > 0 && existing < GEMMA_SIZE){
-    startAt = existing;
-    gemmaProgress(Math.floor(startAt / GEMMA_SIZE * 100), '<b>Kaldığı yerden devam…</b> (%' + Math.floor(startAt / GEMMA_SIZE * 100) + ' — ' + (startAt/1048576).toFixed(0) + ' MB zaten inmiş)');
-  }
-  var writable = await fh.createWritable({ keepExistingData: startAt > 0 });
-  var headers = startAt > 0 ? { 'Range': 'bytes=' + startAt + '-' } : {};
-  var res = await fetch(GEMMA_URL, { headers: headers });
-  if(!res.ok && res.status !== 206) throw new Error('İndirme başarısız (HTTP ' + res.status + ')');
-  var got = startAt, lastPct = Math.floor(startAt / GEMMA_SIZE * 100);
-  flightLog('dl:start', startAt > 0 ? 'resume: ' + (startAt/1048576).toFixed(0) + ' MB zaten inmiş' : 'sıfırdan');
-  var reader = res.body.getReader();
-  try {
-    while(true){
-      var r = await reader.read();
-      if(r.done) break;
-      // pozisyon belirtilerek yaz: keepExistingData ile yazma 0'dan baslar,
-      // seek yok — resume verisi dosyanin BASINA yazilip eskiyi bozuyordu!
-      await writable.write({ type: 'write', position: got, data: r.value });
-      got += r.value.length;
-      var pct = Math.floor(got / GEMMA_SIZE * 100);
-      if(pct !== lastPct && pct % 2 === 0){
-        lastPct = pct;
-        flightLog('dl:' + pct, '');
-        gemmaProgress(pct, '<b>Model indiriliyor… %' + pct + '</b> (' + (got/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — bir kez iner, sonra internetsiz çalışır. Wi-Fi ile kal, ekran açık kalsın.');
-      }
-    }
-  } catch(dlErr){
-    // Ag kesildi: yazilan kismi KAYDET (close ile) — hareket iptal edilirse
-    // OPFS tum yazmayi geri alir ve dosya sifirlanirdi; resume imkansizdi.
-    try { await writable.close(); } catch(e2){}
-    flightLog('dl:fail@' + Math.floor(got / GEMMA_SIZE * 100), String((dlErr&&dlErr.message)||dlErr).slice(0,80));
-    throw dlErr;
-  }
-  await writable.close();
-  flightLog('dl:done', (got/1048576).toFixed(0) + ' MB tamam');
-  var f = await fh.getFile();
-  if(f.size !== GEMMA_SIZE) throw new Error('İndirme tamamlanamadı (' + (f.size/1048576).toFixed(0) + ' / ' + (GEMMA_SIZE/1048576).toFixed(0) + ' MB) — tekrar dene, kaldığı yerden devam eder');
-  return f;
-}
-async function gemmaStartEngine(modelFile, mode){
-  // mode: 'cpu' | 'gpu' (varsayilan). CPU modu WebGPU'yu HIC kullanmaz:
-  // model ağırlıkları memory-map ile ~0,8 GB bellekle okunur. GPU modu
-  // WebGPU'ya ~1,8 GB kopya ister — iPhone bu noktada sekmeyi kapatiyordu
-  // (kara kutu tanisi: 'engine:module-imported' sonrasi olum).
-  // onceki motoru tamamen yok et — yoksa WebGPU bellekleri serbest kalmaz
-  // ve retry'da tarayici sekmesi coker ("site kapaniyor" sorunu).
-  if(localLLM.engine){
-    try { await localLLM.engine.delete(); } catch(e){}
-    localLLM.engine = null; localLLM.conv = null; localLLM.loaded = false;
-  }
-  var useCpu = (mode === 'cpu' || gemmaEngineMode() === 'cpu');
-  flightLog('engine:start' + (useCpu ? ':cpu' : ':gpu'), useCpu ? 'düşük bellek (CPU) modu' : 'WebGPU modu');
-  gemmaUI('busy', useCpu
-    ? '<b>Motor kuruluyor — düşük bellek (CPU) modu.</b> Daha yavaş ama az bellekle çalışır (gerekirse GPU moduna dönebilirsin). 1-3 dk sürebilir, ekran açık kalsın.'
-    : '<b>Motor hazırlanıyor…</b> (ilk açılış 30-90 sn sürebilir, ekran açık kalsın)');
-  var mod = await import('https://cdn.jsdelivr.net/npm/@litert-lm/core@0.20.1/+esm');
-  flightLog('engine:module-imported', 'kütüphane alındı, motor kuruluyor' + (useCpu ? ' (CPU)' : ' (WebGPU)'));
-  var settings = {
-    model: modelFile,
-    mainExecutorSettings: {
-      maxNumTokens: 1024   // 2048→1024: KV cache bellek yariya indi
-    }
-  };
-  if(useCpu){
-    // WebGPU bellek yuklemesini tamamen atla: backend CPU'da calisir,
-    // ağırlıklar mmap'le okunur (model karti: text-only ~0,8 GB).
-    settings.backend = mod.Backend.CPU;
-    settings.mainExecutorSettings.backendConfig = {
-      number_of_threads: Math.min(4, (navigator.hardwareConcurrency || 4))
-    };
-  }
-  var engine = await mod.Engine.create(settings);
-  flightLog('engine:created', 'motor kuruldu' + (useCpu ? ' (CPU)' : '') + ', konuşma başlatılıyor…');
-  // Sistem talimati preface olarak verilir (kalici, cevabi kirletmez)
-  var conv = await engine.createConversation({
-    preface: { messages: [ { role: 'system', content: SYS } ] },
-    prefillPrefaceOnInit: true
-  });
-  flightLog('engine:conversation-ready', 'OK');
-  localLLM.engine = engine;
-  localLLM.conv = conv;
-  localLLM.loaded = true;
-  localLLM.mode = useCpu ? 'cpu' : 'gpu';
-  localStorage.removeItem('dp600_flight');   // basarili ucus — kayit temizle
-  $('#dlBar').hidden = true;
-  $('#gemmaDel').hidden = false;
-  $('#gemmaBtn').textContent = '🔄 Yeniden Başlat';
-  gemmaUI('ok', '<b>✓ Gemma 4 E2B hazır — cihazında çalışıyor</b>' + (useCpu ? ' (düşük bellek/CPU modu — daha yavaş; Ayarlar\'dan "GPU" seçip yeniden başlatırsan hızlanır)' : '') + '. Anahtar bitse de soru cevaplanır (limitsiz, internetsiz). Gemini anahtarı varsa önce o denenir, bitince otomatik Gemma devralır.');
-  toast('🧠 Yerel Gemma hazır — limitsiz mod aktif' + (useCpu ? ' (düşük bellek modu)' : ''));
-}
-async function gemmaLoad(){
-  if(localLLM.loaded || localLLM.busy) return;
-  // WebGPU kontrolu sadece GPU modu icin sarttir; CPU modu WebGPU'suz da calisir.
-  if(!(navigator.gpu) && gemmaEngineMode() !== 'cpu'){
-    gemmaUI('err', '<b style="color:#f3b1b1">Bu tarayıcı WebGPU desteklemiyor.</b> iPhone\'da Safari 26+ (iOS 26) veya güncel Chrome gerekir. (Alternatif: Ayarlar → Motor modu → Düşük bellek/CPU)');
-    return;
-  }
-  localLLM.busy = true;
-  gemmaBusyOn();
-  var btn = $('#gemmaBtn');
-  btn.disabled = true;
-  try {
-    flightLog('load:begin', 'buton basildi');
-    // 0) ESKI bozuk indirme var mi? (eski surumun fire-and-forget yazmasi) — sil
-    var cached = await opfsModelFile();
-    if(cached && cached.stale){
-      gemmaUI('busy', '<b>Eski bozuk indirme bulundu — temizlenip yeniden indiriliyor…</b>');
-      try {
-        var rootW = await navigator.storage.getDirectory();
-        await rootW.removeEntry(GEMMA_FILE);
-      } catch(e){}
-      cached = null;
-    }
-    // 1) Model tam + saglam isaretli mi? — direkt motora yükle (indirme yok)
-    if(cached && !cached.partial){
-      gemmaUI('busy', '<b>Model cihazdan başlatılıyor…</b> (' + (cached.size/1048576).toFixed(0) + ' MB — indirme YOK)');
-      await gemmaStartEngine(cached);
-      return;
-    }
-    // 2) Indir (yarim kalan varsa kaldığı yerden) ve motora yükle
-    await gemmaDownloadToOPFS();
-    localStorage.setItem('dp600_gemma_v2', '1');   // sirali-yazim ile TAMAMLANDI isareti
-    gemmaProgress(100, '<b>İndirme tamam — motor hazırlanıyor…</b>');
-    var f = await opfsModelFile();
-    if(!f || f.partial) throw new Error('İndirme doğrulanamadı');
-    await gemmaStartEngine(f);
-  } catch(err){
-    var msg = String((err && err.message) || err);
-    var hint;
-    if(/Error fetching data|RET_CHECK/i.test(msg)){
-      hint = ' — model dosyası okunamadı (indirme yarım/bozuk kalmış). "Modeli sil" de, yeniden indir.';
-    } else if(/memory|allocat|Array buffer|out of memory/i.test(msg)){
-      hint = ' — bellek yetmedi: diğer sekmeleri kapat, telefonu yeniden başlat, tekrar dene (model ~1,8 GB bellek kullanır).';
-    } else if(/fetch|network|Failed to fetch|abort/i.test(msg)){
-      hint = ' — indirme kesildi; tekrar dene, kaldığı yerden devam eder.';
-    } else if(/WebGPU|gpu|device|shader/i.test(msg)){
-      hint = ' — WebGPU başlatılamadı; Safari 26+ veya güncel Chrome kullan.';
-    } else hint = '';
-    window.__gemmaErr = msg;   // hata ayiklama icin globalde tut
-    gemmaUI('err', '<b style="color:#f3b1b1">Yüklenemedi:</b> ' + esc(msg).slice(0, 200) + hint +
-      ' <button class="mini-btn" id="gemmaWipeBtn" style="margin-left:6px">Modeli sil</button>');
-    var wb = $('#gemmaWipeBtn');
-    if(wb) wb.addEventListener('click', gemmaWipe);
-    btn.textContent = '⬇️ Tekrar Dene';
-  } finally {
-    localLLM.busy = false;
-    gemmaBusyOff();
-    btn.disabled = false;
-  }
-}
-async function gemmaWipe(){
-  // Bozuk/yarim dosyayi sil ve basa don
-  try {
-    if(localLLM.engine){ try { await localLLM.engine.delete(); } catch(e){} }
-    var root = await navigator.storage.getDirectory();
-    await root.removeEntry(GEMMA_FILE);
-  } catch(e){}
-  localLLM = { engine: null, conv: null, busy: false, loaded: false, size: 0 };
-  localStorage.removeItem('dp600_gemma_v2');
-  $('#gemmaDel').hidden = true;
-  $('#dlBar').hidden = true;
-  $('#gemmaBtn').textContent = '⬇️ İndir ve Cihazda Çalıştır';
-  gemmaUI('off', 'Model dosyası silindi — yeniden indirmek için düğmeye bas.');
-  toast('Model dosyası silindi');
-}
-async function localAsk(b64, text){
-  // Gemma'ya sorma. b64 + text yoksa once OCR ile metni cikar (daha az bellek,
-  // daha hizli — vision encoder'i yuklemeye gerek kalmaz). text hazirsa direkt metin sor.
-  if(!localLLM.loaded || !localLLM.conv) return null;
-  if(localLLM.busy) return null;
-  localLLM.busy = true;
-  try {
-    var q = text;
-    if(!q && b64){
-      var ocr = await ocrImage(b64);
-      q = (ocr || '').trim();
-      if(q.length < 25) return null;   // okunamadi — Gemma'ya bos yukleme
-    }
-    if(!q) return null;
-    // SYS artik konusmanin preface'inde — burada sadece soruyu gonder
-    var res = await localLLM.conv.sendMessage('Question:\n' + q);
-    var out = '';
-    if(res && Array.isArray(res.content)) out = res.content.map(function(p){ return p.text || ''; }).join('');
-    else if(res && typeof res.content === 'string') out = res.content;
-    var r = parseLoose(out);
-    if(!r || r.found === false) return null;
-    r.src = 'gemma';
-    return r;
-  } catch(e){
-    // konusma bozuldiysa (cancel vb.) yeni konusma ac (preface ayni)
-    try {
-      if(localLLM.engine){
-        localLLM.conv = await localLLM.engine.createConversation({
-          preface: { messages: [ { role: 'system', content: SYS } ] },
-          prefillPrefaceOnInit: true
-        });
-      }
-    } catch(e3){}
-    return null;
-  } finally {
-    localLLM.busy = false;
-  }
-}
-$('#gemmaBtn').addEventListener('click', gemmaLoad);
-$('#gemmaDel').addEventListener('click', async function(){
-  if(!confirm('Yerel Gemma modeli cihazdan silinsin mi? (~2,2 GB yer açılır — tekrar kullanmak için yeniden indirilir)')) return;
-  await gemmaWipe();
-});
 
 /* ============================ OCR (tesseract.js) ============================ */
 /* Canli modda her kareyi API'ye gondermek pahali; once OCR ile metni oku,
@@ -1437,13 +1284,19 @@ async function liveProcess(b64){
         return;
       }
     }
-    // 3) Bankada yok — AI kaskadi (once yerel Gemma, sonra Gemini anahtarlari)
+    // 3) Bankada yok — konsensus (secili ucretsiz modeller + Gemini)
     askAI(b64, text || null, {
       onProgress: function(t){ if(myGen === live.gen) liveSetThinking('AI cevaplıyor…'); },
       onDone: function(r){
         if(myGen !== live.gen) return;
-        var letters = String(r && r.answer || '?').toUpperCase().replace(/[^A-Z]/g, '') || '?';
-        liveSetAnswer(letters, r && r.src === 'gemma' ? 'cihazındaki Gemma' : 'Gemini AI');
+        var letters = String((r && r.answer) || '?').toUpperCase().replace(/[^A-Z]/g, '') || '?';
+        var sub = 'AI';
+        if(r && r.vote){
+          sub = r.vote.disputed
+            ? 'tartışmalı · ' + r.vote.same + '/' + r.vote.total
+            : '✓ ' + r.vote.same + '/' + r.vote.total + ' model aynı';
+        }
+        liveSetAnswer(letters, sub);
         if(navigator.vibrate) navigator.vibrate(30);
       },
       onErr: function(e){
@@ -1529,27 +1382,41 @@ $('#search').addEventListener('input', function(){ renderBank(this.value); });
 
 /* ============================ AYARLAR ============================ */
 $('#btnSave').addEventListener('click', function(){
-  var ks = parseKeys($('#keysArea').value);
-  localStorage.setItem('dp600_keys', JSON.stringify(ks));
+  var gk = parseKeys($('#keysArea').value);
+  var ok = parseKeys($('#orKeys').value);
+  localStorage.setItem('dp600_keys', JSON.stringify(gk));
+  localStorage.setItem(OR_KEYS_LS, JSON.stringify(ok));
   localStorage.setItem('dp600_model', $('#modelSel').value || 'auto');
-  if(ks.length) $('#keyBanner').hidden = true;
+  if($('#orManual')) localStorage.setItem(OR_MANUAL_LS, $('#orManual').value);
+  if(gk.length || ok.length) $('#keyBanner').hidden = true;
   session.sticky = null;
   session.keys = {};
-  toast(ks.length ? '✓ ' + ks.length + ' anahtar kaydedildi' : 'Anahtarlar temizlendi');
+  session.orKeys = {};
+  toast('✓ ' + gk.length + ' Gemini + ' + ok.length + ' OpenRouter anahtarı kaydedildi');
+  if(ok.length) refreshOrModels().then(renderOrList);
 });
 $('#btnTest').addEventListener('click', function(){
-  var ks = parseKeys($('#keysArea').value);
-  if(!ks.length){ toast('Önce anahtar(lar)ı gir'); return; }
-  toast(ks.length + ' anahtar test ediliyor…');
+  var gk = parseKeys($('#keysArea').value);
+  var ok = parseKeys($('#orKeys').value);
+  if(!gk.length && !ok.length){ toast('Önce anahtar(lar)ı gir'); return; }
+  toast((gk.length + ok.length) + ' anahtar test ediliyor…');
   $('#keyStatus').innerHTML = '<div class="kstat">Test ediliyor… (birkaç saniye)</div>';
-  Promise.all(ks.map(function(k){ return testOneKey(k); })).then(function(results){
+  var jobs = [];
+  gk.forEach(function(k, i){ jobs.push(testOneKey(k).then(function(r){ r.provider = 'Gemini'; r.n = i + 1; return r; })); });
+  ok.forEach(function(k, i){ jobs.push(testOrKey(k).then(function(r){ r.provider = 'OpenRouter'; r.n = i + 1; return r; })); });
+  Promise.all(jobs).then(function(results){
     var html = '';
-    results.forEach(function(r, idx){
-      if(r.ok && r.models.length) session.discovered[r.key] = r.models;
-      html += '<div class="kstat"><b>' + (idx + 1) + '. anahtar</b> <span style="opacity:.65">' + maskKey(r.key) + '</span><br>';
+    results.forEach(function(r){
+      if(r.ok && r.provider === 'Gemini' && r.models && r.models.length) session.discovered[r.key] = r.models;
+      html += '<div class="kstat"><b>' + r.provider + ' · ' + r.n + '. anahtar</b> <span style="opacity:.65">' + esc(maskKey(r.key)) + '</span><br>';
       if(r.ok){
-        html += '<span class="k-ok">✓ çalışıyor</span> — ' + r.models.length + ' model erişilebilir';
-        if(r.strongest) html += ' · en güçlü: ' + esc(shortModel(r.strongest));
+        html += '<span class="k-ok">✓ çalışıyor</span>';
+        if(r.provider === 'Gemini'){
+          if(r.models) html += ' — ' + r.models.length + ' model erişilebilir';
+          if(r.strongest) html += ' · en güçlü: ' + esc(shortModel(r.strongest));
+        } else {
+          html += ' — model listesi erişilebilir' + (r.note ? ' · ' + esc(r.note) : '');
+        }
       } else {
         html += '<span class="k-bad">✗ ' + esc(r.err) + '</span>';
       }
@@ -1557,8 +1424,37 @@ $('#btnTest').addEventListener('click', function(){
     });
     $('#keyStatus').innerHTML = html;
     fillModels(null);
+    if(ok.length) refreshOrModels().then(renderOrList);
   });
 });
+function testOrKey(k){
+  var h = { 'Authorization': 'Bearer ' + k };
+  return fetch(OR_BASE + 'models', { headers: h }).then(function(res){
+    if(!res.ok) return { key: k, ok: false, err: orApiErrorText(res.status) };
+    return res.json().then(function(d){
+      var free = ((d && d.data) || []).filter(isFreeModel).length;
+      var note = free + ' ücretsiz model';
+      return fetch(OR_BASE + 'key', { headers: h }).then(function(r2){
+        if(!r2.ok) return { key: k, ok: true, note: note };
+        return r2.json().then(function(j){
+          var dd = j && j.data;
+          if(dd && typeof dd.limit_remaining === 'number') note += ' · kalan limit: ' + dd.limit_remaining;
+          return { key: k, ok: true, note: note };
+        }).catch(function(){ return { key: k, ok: true, note: note }; });
+      }).catch(function(){ return { key: k, ok: true, note: note }; });
+    });
+  }).catch(function(){
+    return { key: k, ok: false, err: 'ağ hatası — internet bağlantısını kontrol et' };
+  });
+}
+function orApiErrorText(status){
+  if(status === 401) return 'anahtar geçersiz (401)';
+  if(status === 403) return 'anahtar yetkisiz (403)';
+  if(status === 402) return 'kredi yok (402)';
+  if(status === 429) return 'hız sınırı (429)';
+  if(status >= 500) return 'OpenRouter sunucusu meşgul (' + status + ')';
+  return 'hata (' + status + ')';
+}
 function testOneKey(k){
   // Saglik kontrolu icin stabil bir Flash modeli kullan (2.5-flash artik yonlendiriliyor)
   return fetch(API_BASE + 'models/gemini-3.6-flash:generateContent', {
@@ -1638,6 +1534,161 @@ function loadModels(){
     }).catch(function(){});
 }
 
+/* ============================ OPENROUTER — ÜCRETSİZ MODELLER ============================ */
+var OR_BASE = 'https://openrouter.ai/api/v1/';
+var OR_KEYS_LS = 'dp600_or_keys', OR_SEL_LS = 'dp600_or_sel';
+var OR_MANUAL_LS = 'dp600_or_manual', OR_CAT_LS = 'dp600_or_catalog';
+/* Kullanicinin elindeki 12 ucretsiz model. Slug'lar canli listeyle eslesir;
+   bulunamayan model sessizce atlanir, elle de eklenebilir. */
+var DESIRED_MODELS = [
+  { name: 'Meta: Muse Ember 1.1', want: 'meta/muse-ember-1.1:free', hint: ['muse-ember'] },
+  { name: 'Recursive: Flint Latest', want: '~recursive/flint-latest:free', hint: ['flint-latest'] },
+  { name: 'Recursive: Flint 1.1', want: 'recursive/flint-v1.1:free', hint: ['flint-v1.1'] },
+  { name: 'ScaleDown: Toolcall', want: 'scaledown/toolcall:free', hint: ['scaledown/toolcall'] },
+  { name: 'LiquidAI: LFM3-1.7B', want: 'liquid/lfm-3-1.7b:free', hint: ['lfm-3-1.7b'] },
+  { name: 'Particle AI: Particle-1', want: 'particle-ai/particle-1:free', hint: ['particle-1'] },
+  { name: 'NVIDIA: Nemotron 3.5 Super VL', want: 'nvidia/nemotron-3.5-super-vl:free', hint: ['nemotron-3.5-super-vl'] },
+  { name: 'NVIDIA: Nemotron 3.5 Lightning', want: 'nvidia/nemotron-3.5-lightning:free', hint: ['nemotron-3.5-lightning'] },
+  { name: 'NVIDIA: Nemotron 3 Ultra', want: 'nvidia/nemotron-3-ultra-550b-a55b:free', hint: ['nemotron-3-ultra'] },
+  { name: 'NVIDIA: Nemotron 3 Nano Omni', want: 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', hint: ['nemotron-3-nano-omni'] },
+  { name: 'Google: Gemma 4 26B A4B', want: 'google/gemma-4-26b-a4b-it:free', hint: ['gemma-4-26b-a4b'] },
+  { name: 'Google: Gemma 4 31B', want: 'google/gemma-4-31b-it:free', hint: ['gemma-4-31b'] }
+];
+function lsJSON(k, def){
+  try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? def : v; } catch(e){ return def; }
+}
+function getOrKeys(){
+  var a = lsJSON(OR_KEYS_LS, []);
+  if(!Array.isArray(a)) a = [];
+  return a.filter(function(k){ return typeof k === 'string' && k.length >= 20; });
+}
+function getOrCatalog(){
+  var a = lsJSON(OR_CAT_LS, []);
+  return Array.isArray(a) ? a.filter(function(m){ return m && typeof m.id === 'string'; }) : [];
+}
+function getOrSel(){
+  var a = lsJSON(OR_SEL_LS, []);
+  return Array.isArray(a) ? a.filter(function(x){ return typeof x === 'string' && x; }) : [];
+}
+function saveOrSel(a){ localStorage.setItem(OR_SEL_LS, JSON.stringify(a)); }
+function getOrManual(){ return localStorage.getItem(OR_MANUAL_LS) || ''; }
+function manualIds(){
+  return getOrManual().split(/[\s,;]+/).map(function(x){ return x.trim(); })
+    .filter(function(x){ return x.indexOf('/') > 0 && x.length >= 3; });
+}
+function isFreeModel(m){
+  if(!m || !m.id) return false;
+  if(/:free$/.test(m.id)) return true;
+  var p = m.pricing || {};
+  return String(p.prompt) === '0' && String(p.completion) === '0';
+}
+function matchDesired(freeIds){
+  var out = [];
+  DESIRED_MODELS.forEach(function(d){
+    if(freeIds.indexOf(d.want) >= 0){ out.push({ id: d.want, name: d.name }); return; }
+    for(var i = 0; i < freeIds.length; i++){
+      var id = String(freeIds[i]).toLowerCase();
+      var hit = d.hint.some(function(h){ return id.indexOf(h) >= 0; });
+      if(hit){ out.push({ id: freeIds[i], name: d.name }); return; }
+    }
+  });
+  return out;
+}
+function orStatus(msg, cls){
+  var el = $('#orStatus');
+  if(!el) return;
+  el.style.display = '';
+  el.innerHTML = '<span class="' + (cls === 'err' ? 'k-bad' : cls === 'ok' ? 'k-ok' : '') + '">' + esc(msg) + '</span>';
+}
+function orBadge(text, cls){
+  var b = $('#orBadge');
+  if(!b) return;
+  b.textContent = text;
+  b.className = 'badge' + (cls ? ' ' + cls : '');
+}
+function refreshOrModels(){
+  var ks = getOrKeys();
+  if(!ks.length){
+    orStatus('OpenRouter anahtarı yok — yukarıdaki kutuya anahtarı yazıp Kaydet\'e bas, sonra yenile.', 'err');
+    return Promise.resolve(getOrCatalog());
+  }
+  orStatus('Ücretsiz model listesi çekiliyor…', '');
+  orBadge('…');
+  return fetch(OR_BASE + 'models', { headers: { 'Authorization': 'Bearer ' + ks[0] } })
+    .then(function(res){
+      if(!res.ok) throw new Error(orApiErrorText(res.status));
+      return res.json();
+    })
+    .then(function(d){
+      var all = (d && d.data) || [];
+      var free = all.filter(isFreeModel).map(function(m){ return { id: m.id, name: m.name || '' }; });
+      var ids = free.map(function(m){ return m.id; });
+      var matched = matchDesired(ids);
+      var out = [], seen = {};
+      matched.forEach(function(m){ if(!seen[m.id]){ seen[m.id] = 1; out.push({ id: m.id, name: m.name, want: m.name }); } });
+      free.forEach(function(m){ if(!seen[m.id]){ seen[m.id] = 1; out.push({ id: m.id, name: m.name }); } });
+      localStorage.setItem(OR_CAT_LS, JSON.stringify(out));
+      var sel = getOrSel();
+      if(!sel.length && out.length){
+        sel = out.slice(0, 12).map(function(m){ return m.id; });
+        saveOrSel(sel);
+      }
+      orStatus(out.length + ' ücretsiz model bulundu · özel listeden ' + matched.length + '/12 eşleşti.', 'ok');
+      return out;
+    })
+    .catch(function(e){
+      var cached = getOrCatalog();
+      orStatus('Model listesi çekilemedi (' + ((e && e.message) || 'ağ hatası') + '). ' +
+        (cached.length ? 'Kayıtlı liste kullanılıyor.' : 'Elle model id ekleyebilirsin. Uygulama çalışmaya devam eder.'), 'err');
+      return cached;
+    });
+}
+function renderOrList(){
+  var box = $('#orList');
+  if(!box) return;
+  var cat = getOrCatalog(), sel = getOrSel(), man = manualIds();
+  if(!cat.length && !man.length){
+    box.innerHTML = '<div class="mp-empty">Henüz liste yok. Anahtarı kaydet → “🔄 Ücretsiz modelleri yenile”. İnternet yoksa elle model id ekleyebilirsin.</div>';
+    orBadge('liste yok');
+    return;
+  }
+  var rows = [];
+  cat.forEach(function(m){
+    var sub = m.want && m.want !== m.id ? m.want : (m.name && m.name !== m.id ? m.name : '');
+    rows.push('<label class="mp-item"><input type="checkbox" data-id="' + esc(m.id) + '"' + (sel.indexOf(m.id) >= 0 ? ' checked' : '') + '>' +
+      '<span><span class="mi-id">' + esc(m.id) + '</span>' + (sub ? '<span class="mi-name">' + esc(sub) + '</span>' : '') + '</span></label>');
+  });
+  man.forEach(function(id){
+    if(cat.some(function(m){ return m.id === id; })) return;
+    rows.push('<label class="mp-item man"><input type="checkbox" data-id="' + esc(id) + '"' + (sel.indexOf(id) >= 0 ? ' checked' : '') + '>' +
+      '<span><span class="mi-id">' + esc(id) + '</span><span class="mi-name">elle eklendi</span></span></label>');
+  });
+  box.innerHTML = rows.join('');
+  orBadge(sel.length + ' seçili' + (cat.length ? ' / ' + (cat.length + man.length) : ''));
+  if(!sel.length) orStatus('Hiç model seçili değil — bir model işaretle ya da elle id ekle.', 'err');
+}
+if($('#orList')) $('#orList').addEventListener('change', function(ev){
+  var cb = ev.target;
+  if(!cb || cb.type !== 'checkbox') return;
+  var id = cb.getAttribute('data-id');
+  var sel = getOrSel();
+  var i = sel.indexOf(id);
+  if(cb.checked && i < 0) sel.push(id);
+  if(!cb.checked && i >= 0) sel.splice(i, 1);
+  saveOrSel(sel);
+  orBadge(sel.length + ' seçili');
+});
+if($('#btnOrRefresh')) $('#btnOrRefresh').addEventListener('click', function(){
+  refreshOrModels().then(renderOrList);
+});
+if($('#orManual')) $('#orManual').addEventListener('change', function(){
+  localStorage.setItem(OR_MANUAL_LS, this.value);
+  var sel = getOrSel();
+  manualIds().forEach(function(id){ if(sel.indexOf(id) < 0) sel.push(id); });
+  saveOrSel(sel);
+  renderOrList();
+});
+
 /* ============================ BAŞLAT ============================ */
 (function init(){
   try{
@@ -1655,8 +1706,13 @@ function loadModels(){
     }
   }catch(e){}
   var ks = getKeys();
+  var oks = getOrKeys();
   $('#keysArea').value = ks.join('\n');
-  if(!ks.length) $('#keyBanner').hidden = false;
+  if($('#orKeys')) $('#orKeys').value = oks.join('\n');
+  if($('#orManual')) $('#orManual').value = getOrManual();
+  renderOrList();
+  if(!ks.length && !oks.length) $('#keyBanner').hidden = false;
+  if(oks.length && !getOrCatalog().length && navigator.onLine !== false) refreshOrModels().then(renderOrList);
   $('#bannerSet').addEventListener('click', function(){ switchTab('settings'); setTimeout(function(){ $('#keysArea').focus(); }, 200); });
   $('#bankchip').textContent = '📚 ' + BANK.length;
   renderBank('');
@@ -1670,82 +1726,13 @@ function loadModels(){
         if(reg.waiting){ reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }
       });
       navigator.serviceWorker.addEventListener('controllerchange', function(){
-        // sw degisti — sayfayi bir kez tazele. AMA indirme/motor kurulumu
-        // sirasinda degil: o anda reload olursa OPFS yazma hareketi iptal
-        // olur ve 2,2GB'lik indirme kaybolur. Mevcut sayfa calismaya devam
-        // eder; yeni surum bir sonraki acilista gelir.
+        // sw degisti — sayfayi bir kez tazele (yeni surum hemen gelsin).
         if(window.__swReloaded) return;
-        if(window.__gemmaBusy){ window.__swReloaded = true; return; }
         window.__swReloaded = true; location.reload();
       });
     }).catch(function(){ $('#swVer').textContent = 'çevrimdışı kapalı'; });
   }
-  // Baslangicta: MOTOR ASLA OTOMATIK BASLATILMAZ.
-  // v9'a kadar sayfa her acilista modeli bulur bulmaz motora yuklemeye
-  // calisiyordu (2,3 GB) — iPhone bu yuklemeyi bellege sigdirmayinca iOS
-  // sekmeyi tamamen kapatıyordu ("sayfa surekli kapaniyor" sorunu tam olarak
-  // buydu: sayfayı actigin anda cokme tetikleniyordu). Artik sayfa sorunsuz
-  // acilir; kullanici dugmeyle baslatir. Kara kutu varsa onceki cokme raporu
-  // gosterilir.
-  var crash = flightCrashReport();
-  // MOTOR-ASAMASI OLUMU (kara kutu: engine:* adimindayken sekme kapandi) —
-  // bir dahaki denemede otomatik DUSUK BELLEK (CPU) modu kullan. Bu, WebGPU'ya
-  // 2,3 GB kopyalama adimini tamamen atlar; ayni model dosyasi kullanilir,
-  // yeniden indirme YOK. Kullanici Ayarlar'dan istirse GPU'ya geri donebilir.
-  var engineCrash = crash && /^engine:(?!conversation-ready)/.test(crash.step);
-  if(engineCrash && gemmaEngineMode() !== 'cpu'){
-    localStorage.setItem('dp600_engine_mode', 'cpu');
-    toast('⚙️ Motor bellek sınırını aştı — düşük bellek (CPU) moduna geçildi');
-  }
-  opfsModelFile().then(function(f){
-    var modelMsg;
-    if(f && f.stale){
-      // ESKI BOZUK INDIRME: acilista otomatik sil (motor bu dosyayla cokuyor)
-      navigator.storage.getDirectory().then(function(root){
-        return root.removeEntry(GEMMA_FILE).catch(function(){});
-      }).then(function(){
-        gemmaUI('off', (crash ? crashHTML(crash) : '') + 'Eski sürümden kalma bozuk model dosyası otomatik silindi. "İndir ve Cihazda Çalıştır" ile yeniden indir (~2,2 GB, bir kez).');
-        $('#gemmaBtn').textContent = '⬇️ İndir ve Cihazda Çalıştır';
-      });
-      return;
-    }
-    if(f && !f.partial){
-      // Model cihazda TAM — ama otomatik BASLATMA (onceki v9 davranisi iPhone'da
-      // sekmeyi cokerteriyordu). Kullaniciya haber ver, dugmeyle baslatsin.
-      modelMsg = '<b>✓ Model cihazda hazır</b> (' + (f.size/1048576).toFixed(0) + ' MB). "Cihazda Çalıştır"a bas — motor ' + (gemmaEngineMode() === 'cpu' ? 'düşük bellek (CPU) modunda, 1-3 dk' : '30-90 sn') + ' içinde hazır olur (ekran açık kalsın).';
-      $('#gemmaBtn').textContent = '▶️ Cihazda Çalıştır';
-    }
-    else if(f && f.partial){
-      modelMsg = 'Model indirmesi yarım kalmış (%' + Math.floor(f.size / GEMMA_SIZE * 100) + '). "İndir ve Cihazda Çalıştır" ile kaldığı yerden devam et.';
-      $('#gemmaBtn').textContent = '⬇️ İndirmeye Devam Et';
-    }
-    else {
-      modelMsg = navigator.gpu
-        ? 'Durum: henüz yüklenmedi. "İndir ve Cihazda Çalıştır" ile bir kez indir (~2,2 GB), sonra limitsiz kullan.'
-        : 'Durum: bu tarayıcıda WebGPU yok — iPhone\'da Safari (iOS 26+) veya güncel Chrome ile aç.';
-    }
-    gemmaUI(crash ? 'err' : 'off', (crash ? crashHTML(crash) : '') + modelMsg);
-  }).catch(function(){
-    gemmaUI('off', (crash ? crashHTML(crash) : '') + 'Durum: henüz yüklenmedi.');
-  });
-  renderEngineModeUI();
-  var emSel = $('#engineMode');
-  if(emSel) emSel.addEventListener('change', function(){ gemmaSetMode(emSel.value); });
   btnShot.addEventListener('click', capture);
-  // hata ayiklama kancasi — testler icin (uretim akisini etkilemez)
-  window.__test = {
-    opfsModelFile: opfsModelFile,
-    gemmaDownloadToOPFS: gemmaDownloadToOPFS,
-    gemmaStartEngine: gemmaStartEngine,
-    gemmaLoad: gemmaLoad,
-    setModel: function(url, size, file){ GEMMA_URL = url; GEMMA_SIZE = size; GEMMA_FILE = file; },
-    state: function(){ return { loaded: localLLM.loaded, busy: localLLM.busy }; },
-    getConv: function(){ return localLLM.conv; },
-    ask: function(q){ return localLLM.conv.sendMessage(q); }
-  };
-  if('serviceWorker' in navigator && location.protocol === 'https:'){
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
-  }
 })();
 </script>
 </body>

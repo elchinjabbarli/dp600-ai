@@ -1,66 +1,84 @@
 # DP-600 AI Asistan 🎓📷
 
 Telefon kamerasından Microsoft DP-600 (Fabric Analytics Engineer Associate) sınav sorusunu okuyup
-**Gemini AI Vision** ile anında doğru cevap + Türkçe açıklama gösteren uygulama.
+**ücretsiz modellerin ortak oyu (konsensüs)** ile anında doğru cevabı + Türkçe açıklamayı gösteren uygulama.
 
-> 🔑 **API anahtarı repoda yoktur** — anahtarı uygulamadaki **Ayarlar** sekmesinden kendi cihazında girersin
-> (aistudio.google.com → Get API key). Anahtarlar sadece senin tarayıcının localStorage'ında saklanır,
-> hiçbir yere gönderilmez.
+> 🔑 **Repoda hiçbir API anahtarı yoktur.** Anahtarları uygulamadaki **Ayarlar** sekmesinden kendi cihazında
+> girersin. Anahtarlar yalnızca tarayıcının **localStorage**'ında saklanır, hiçbir yere gönderilmez,
+> repoya yazılmaz.
+>
+> - **Gemini anahtarı:** aistudio.google.com → Get API key (her Gmail hesabı için bir tane)
+> - **OpenRouter anahtarı:** openrouter.ai/keys → Create key (ücretsiz modeller için kredi gerekmez)
+
+**Sürüm:** v12 · **Tarih:** 9 Aralık 2026
 
 ## Nasıl çalışır
-0. İlk kurulum: **Ayarlar** → anahtar kutusuna API anahtarlarını gir (her satıra bir tane, 4-5 Gmail hesabı) → **Kaydet**.
-1. Çekilen fotoğraf doğrudan Gemini'ye gönderilir — model görüntüyü kendisi okur
-   (ayrı OCR yok), soruyu anlar ve cevaplar. En güçlü çalışan model otomatik seçilir.
-2. AI'nin okuduğu soru, gömülü **50 soruluk doğrulanmış bankayla** karşılaştırılır;
-   bankada varsa banka cevabı esas alınır.
-3. Yazılı sorularda önce bankaya bakılır — eşleşme varsa anında ve internetsiz cevaplar, yoksa AI'a gider.
+0. İlk kurulum: **Ayarlar** → 3 Gemini + 3 OpenRouter anahtarını yapıştır (her satıra bir tane) → **Kaydet**.
+   Anahtar yoksa uygulama çökmez; "anahtar gir" uyarısı verir.
+1. Fotoğraf çekilir veya soru yazılır. Bankada eşleşen soru **önce bankadan** cevaplanır — API harcanmaz.
+2. Bankada yoksa soru **aynı anda tüm uygun modellere paralel** gider:
+   - seçili tüm ücretsiz OpenRouter modelleri (3 OpenRouter anahtarı arasında rotasyonla),
+   - Gemini modelleri (3 Gemini anahtarı arasında rotasyonla).
+3. Cevaplar geldikçe sayılır: her cevap harf(ler)e indirilir (tek seçim `A`, çoklu seçim `A, C`).
+4. **Hepsi aynıysa** harf kameranın üzerine büyük yazılır ve Türkçe açıklama gösterilir.
+   **Aynı değilse** en çok oy alan harf, güven yüzdesi (`8/10 model aynı`), **tartışmalı** etiketi ve
+   küçük bir oy tablosu (hangi model ne dedi, hangi model hata verdi) gösterilir.
+
+## Konsensüs kuralları
+- Model başına ~20 sn, toplam ~25 sn beklenir. Yavaş model diğerlerini bloklamaz; ilerleme
+  `5/12 cevap` gibi gösterilir.
+- 429 / kota / 401 alan anahtar o soru için işaretlenir ve atlanır; anahtar rotasyonu yapılır,
+  diğerleri devam eder.
+- Hiç cevap gelmezse anlaşılır Türkçe hata gösterilir.
+- Model listesi çekilemezse uygulama yine çalışır (kayıtlı liste + elle model id).
+
+## Ücretsiz modeller
+- **Ücretsiz modelleri yenile** düğmesi `GET https://openrouter.ai/api/v1/models` çağırır ve
+  `pricing.prompt == "0" && pricing.completion == "0"` olan ya da id'si `:free` ile biten modelleri listeler.
+- Kullanıcının elindeki 12 ücretsiz model otomatik eşlenir: Meta Muse Ember 1.1, Recursive Flint Latest,
+  Recursive Flint 1.1, ScaleDown Toolcall, LiquidAI LFM3-1.7B, Particle AI Particle-1,
+  NVIDIA Nemotron 3.5 Super VL, Nemotron 3.5 Lightning, Nemotron 3 Ultra, Nemotron 3 Nano Omni,
+  Google Gemma 4 26B A4B, Google Gemma 4 31B. Liste çekilemezse bunlar sessizce atlanır (hata vermez).
+- Model id'leri sabit değildir: listedeki işaretler ve **elle model id ekleme** kutusu her zaman çalışır.
+  Seçim `localStorage`'da saklanır.
 
 ## Özellikler
-- 📷 **Kamera**: soruyu çerçeveleye al, büyük düğmeye bas → 2-5 saniyede cevap (harf + Türkçe açıklama + güven %)
+- 📷 **Kamera**: soruyu çerçeveleye al, büyük düğmeye bas → cevap harf + Türkçe açıklama olarak gelir
 - 🔴 **Canlı Okuma modu**: kamerayı açık tut, düğmeye basmaya gerek yok — uygulama soruyu kendisi fark eder,
-  cevabı **harf olarak kameranın üzerine** yazar; soru değişince otomatik yeniden araştırır (Wake Lock ile ekran açık kalır)
-- 🧠 **Yerel Gemma 4 E2B**: model cihazına bir kez indirilir (~2,2 GB, Wi-Fi ile) ve tamamen telefonda çalışır —
-  **internet, anahtar, kota gerekmez, limitsizdir**. Gemini anahtarı bitince otomatik devralır.
-  Uygulama açılırken model cihazdaysa otomatik başlar (yeniden indirme istemez).
-  iPhone 17 / iOS 26+ (WebGPU) ve güncel Android Chrome destekli.
+  cevabı **harf olarak kameranın üzerine** yazar (tartışmalıysa `tartışmalı · 8/12` notuyla);
+  soru değişince otomatik yeniden sorar (Wake Lock ile ekran açık kalır)
 - 🔎 **OCR + banka**: canlı modda soru önce cihazda okunur (tesseract.js, aynı-origin vendor dosyaları)
-  ve 50 soruluk doğrulanmış bankayla karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap.
-  OCR metni ayrıca yerel Gemma'ya da gönderilir (fotoğraf yerine) — daha az bellek, daha hızlı cevap
+  ve 50 soruluk doğrulanmış bankayla karşılaştırılır — bankada varsa **hiç API harcamadan** anında cevap
 - 🔦 Fener, 🖼️ galeriden fotoğraf, 💬 yazarak sorma
 - 📚 50 soruluk doğrulanmış banka (arama + gerekçeler; internetsiz çalışır)
-- 🔑 **Çoklu anahtar**: 4-5 Gmail hesabının API anahtarını gir — kredisi/kotası biten otomatik atlanır, sıradakine geçilir
-- 🪜 **Otomatik model kaskadı** (Aralık 2026 güncel): en güçlü modelle başlar
-  (Gemini 3.1 Pro → 3.8 Flash → 3.6 Flash → 3 Flash → 3.5 Flash-Lite), çalışmayınca bir altına iner;
-  son başarılı kombinasyon hatırlanır. Yerel Gemma hazır olduğunda API tükendiğinde her zaman ona düşer.
-- ⚙️ Ayarlar: **Anahtarları Test Et**, model seçimi, yerel Gemma yönetimi (indir / sil)
+- 🧩 **Çoklu model konsensüsü**: 3 OpenRouter + 3 Gemini anahtarı, ücretsiz model havuzu, oy tablosu
+- ⚙️ Ayarlar: **Anahtarları Test Et** (Gemini ve OpenRouter birlikte), model kaskadı, ücretsiz model listesi
 - 📲 PWA: ana ekrana eklenebilir, tam ekran uygulama gibi açılır
 
-## Model kaskadı neden güncellendi? (9 Aralık 2026)
-- `gemini-3-pro-preview` 9 Mart 2026'da kalıcı olarak kaldırıldı → 404 veriyordu.
-- `gemini-2.5-pro` / `gemini-2.5-flash` 1 Aralık 2026'dan itibaren API'de otomatik olarak
-  yeni modellere yönlendiriliyor (3.8 Flash / 3.5 Flash-Lite) — fatura yeni modele göre.
-- Gemini 3+ modellerde `temperature` parametresi kaldırıldı ve düşünme tokenleri
-  `maxOutputTokens` bütçesinden harcanıyor; cevap `thought: true` parçalarında dönebiliyor.
-  Uygulama bu üçüne de uyum sağladı (bütçe 32768, `thinkingLevel: low`, thought-parça filtresi).
-
-## "Krediler tükendi" (402) hatası alırsan
-En kalıcı çözüm: **Ayarlar → Yerel Gemma → İndir** — model cihazına iner, bir daha asla kredi/kota harcamazsın.
-Ya da: `ai.studio/projects` → Billing bölümünden ön ödeme kredisi yükle.
-Flash sınıfı modeller çok ucuz — bir soru ≈ 0,1 kuruş.
-Alternatif: Her Gmail hesabınla ayrı anahtar alıp hepsini Ayarlar'a gir — kaskad otomatik geçer.
+## Değişiklikler (v12 — 9 Aralık 2026)
+- **Yerel model tamamen kaldırıldı**: cihazda çalışan model, WebGPU motoru, model indirme/silme,
+  motor modu ve uçuş kayıtçısı kodları ile arayüzü silindi. Uygulama artık yalnızca API ile çalışır.
+  Bu, telefonlarda sekmeyi kapatan çökmelerin kaynağıydı.
+- **OpenRouter desteği** eklendi: çok satırlı anahtar kutusu (her satıra bir anahtar), ücretsiz model
+  listesi, yenileme, elle model id ekleme.
+- **Konsensüs (oylama) akışı** eklendi: paralel istekler, harf oyları, güven yüzdesi, oy tablosu,
+  model/anahtar bazında 20 sn zaman aşımı ve 25 sn toplam bekleme.
+- Anahtarlar hâlâ repoda değil; sadece localStorage'da.
 
 ## Dosyalar
-- `index.html` — uygulama (banka gömülü, tek dosya)
-- `bank.json` — soru bankası (toplayıcı çıktısıyla güncellenir)
+- `index.html` — uygulama (banka gömülü, tek dosya, vanilla JS, build yok)
+- `bank.json` — soru bankası
 - `sw.js` — çevrimdışı cache (PWA)
 - `vendor/` — OCR motoru (tesseract.js worker + wasm + İngilizce dil verisi; aynı-origin servis edilir)
-- `extension/` — Chrome eklentisi (Learn sayfasını DOM'dan tarar; tamamen çevrimdışı çalışır)
+- `extension/` — Chrome eklentisi: aktif sekmedeki sayfayı tarar, 50 soruluk bankayla **çevrimdışı**
+  eşleştirir (API ve anahtar kullanmaz; bu yüzden konsensüs akışı yoktur)
 
 ## Kurulum (kendi hesabına)
 1. Bu repoyu fork'la veya dosyaları kendi hesabına kopyala.
 2. Settings → Pages → **Deploy from a branch** → `main` / root seç.
 3. Site `https://<kullanici-adi>.github.io/<repo-adi>/` adresinde canlıya çıkar.
-4. Telefonda siteyi aç → Ayarlar → kendi Gemini API anahtarlarını gir → Kaydet. Hazır.
+4. Telefonda siteyi aç → Ayarlar → 3 Gemini + 3 OpenRouter anahtarını gir → Kaydet →
+   **Ücretsiz modelleri yenile** → birkaç modeli işaretle. Hazır.
 
 ## Bankayı büyütme
 `dp600_soru_toplayici.js` tarayıcı konsolunda çalıştırılır (Learn deneme sınavında), soruları toplar;
