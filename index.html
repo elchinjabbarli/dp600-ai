@@ -87,6 +87,12 @@ main{max-width:560px;margin:0 auto;padding:0 14px}
   display:block;margin-top:6px;font-size:11px;font-weight:700;color:#cfe3ff;letter-spacing:.5px;
   background:rgba(5,8,15,.62);border-radius:999px;padding:3px 8px;backdrop-filter:blur(6px);
 }
+.live-answer .why{
+  display:block;margin-top:5px;font-size:10.5px;line-height:1.35;color:#dbe6ff;text-align:left;
+  background:rgba(5,8,15,.72);border:1px solid rgba(34,48,78,.9);border-radius:10px;
+  padding:6px 8px;max-width:46vw;max-height:62px;overflow:hidden;backdrop-filter:blur(6px);
+}
+.live-answer .why[hidden]{display:none}
 .live-answer.think .L{color:#38bdf8;border-color:rgba(56,189,248,.5);text-shadow:0 0 26px rgba(56,189,248,.5);animation:pulse 1s infinite}
 .live-switch{
   position:absolute;left:10px;bottom:10px;z-index:6;
@@ -306,9 +312,9 @@ select{
       <img id="frozen" alt="" hidden>
       <div class="frame" id="frame" hidden></div>
       <div class="live-badge" id="liveBadge" hidden><span class="dot"></span>CANLI OKUMA</div>
-      <div class="live-answer" id="liveAnswer" hidden><span class="L">?</span><span class="sub">soru bekleniyor</span></div>
+      <div class="live-answer" id="liveAnswer" hidden><span class="L">?</span><span class="sub">soru bekleniyor</span><span class="why" hidden></span></div>
       <div class="live-switch" id="liveSwitch" role="switch" aria-checked="false"><span>Canlı</span><span class="knob"></span></div>
-      <div class="stage-hint" id="stageHint">Kamerayı aç, soruyu çerçeveleye al</div>
+      <div class="stage-hint" id="stageHint">Kamerayı aç — soru değişince otomatik çeker</div>
       <div class="loader" id="loader" hidden>
         <div class="spin"></div>
         <div id="loaderText">AI soruyu okuyor…</div>
@@ -342,7 +348,7 @@ select{
 
   <!-- ============ AYARLAR ============ -->
   <section class="tab" id="tab-settings">
-    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v12 · 2026.12.09 · <span id="swVer">—</span></span></h2>
+    <h2 class="set-title">⚙️ Ayarlar <span style="float:right;font-size:11px;font-weight:400;opacity:.55">sürüm v13 · 2026.12.10 · <span id="swVer">—</span></span></h2>
 
     <label class="lbl" for="keysArea">Gemini API Anahtarları — her satıra bir tane (3 Gmail hesabı)</label>
     <textarea id="keysArea" class="keysarea" rows="3" placeholder="AQ.ilkHesapAnahtarı…&#10;AQ.ikinciHesapAnahtarı…" spellcheck="false"></textarea>
@@ -523,7 +529,12 @@ function switchTab(name){
     b.classList.toggle('active', b.getAttribute('data-tab') === name);
   });
   if(name !== 'camera'){ stopCam(); }
-  else if(live.wanted && !live.on){ liveStart(); }   // kamera sekmesine donunce canli mod kendiliginden geri gelsin
+  else {
+    // Kamera sekmesine donunce kamera ve otomatik cekim kendiliginden geri gelsin
+    startCam().then(function(){
+      if(live.wanted && !live.on) liveStart();
+    }).catch(function(){});
+  }
 }
 document.querySelectorAll('.tabbar button').forEach(function(b){
   b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
@@ -559,8 +570,8 @@ function startCam(){
     btnStart.style.display = 'none';
     frame.hidden = false;
     btnShot.disabled = false;
-    $('#stageHint').textContent = live.on ? 'Canlı okuma aktif — soruyu çerçeveleye al' : 'Soruyu çerçeveleye al, sonra büyük düğmeye bas';
-    if(live.on && !live.timer){ live.timer = setInterval(liveTick, 1500); }
+    $('#stageHint').textContent = live.on ? 'Otomatik okuma açık — soruyu çerçeveleye al' : 'Soruyu çerçeveleye al, sonra büyük düğmeye bas';
+    if(live.on && !live.timer){ live.timer = setInterval(liveTick, 700); }
     return stream;
   });
 }
@@ -573,8 +584,9 @@ function stopCam(){
   if(live.on) liveStop();
 }
 btnStart.addEventListener('click', function(){
-  startCam().catch(camError);
-  if(live.wanted) liveStart();   // "canliyi ac" istegi bekliyorsa kamerayla birlikte baslat
+  startCam().then(function(){
+    if(!live.on) liveStart();   // otomatik cekim kamerayla birlikte acilir
+  }).catch(camError);
 });
 btnTorch.addEventListener('click', function(){
   if(!stream) return;
@@ -603,7 +615,8 @@ function capture(){
   try { video.pause(); } catch(e){}   // donuk kare titremesin
   frozen.src = du;
   frozen.hidden = false;
-  if(live.on) liveStop();
+  // Otomatik modu kapatma, sadece bekle: cevaptan sonra kendiliginden devam eder
+  if(live.on && live.timer){ clearInterval(live.timer); live.timer = null; }
   runAI(du.split(',')[1], null);
 }
 // Canli modda video akarken "Tekrar Cek" ile video.play yapiliyor; play promise'i
@@ -809,6 +822,11 @@ function runAI(b64, text){
     busy = false;
     showLoading(false);
     fn(arg);
+    // Elle cekimden sonra otomatik mod kaldigi yerden devam etsin
+    if(live.on && !live.timer){
+      live.answered = true; live.stableCount = 0;
+      live.timer = setInterval(liveTick, 700);
+    }
   };
   askAI(b64, text, {
     onProgress: setLoader,
@@ -1097,6 +1115,11 @@ function renderAI(r){
   if(r.vote){
     meta = '<div class="model-tag">🧩 Konsensüs · ' + r.vote.same + '/' + r.vote.total + ' model aynı</div>';
   }
+  // Cevabi kameranin icine de yaz (buyuk harf + kisa aciklama)
+  if(stream){
+    var ovSub = r.vote ? (r.vote.disputed ? 'tartışmalı · ' + r.vote.same + '/' + r.vote.total : '✓ ' + r.vote.same + '/' + r.vote.total + ' model aynı') : '';
+    liveSetAnswer(letters.join('') || '?', ovSub, r.explanation_tr || '');
+  }
   var conf = Math.max(0, Math.min(1, Number(r.confidence) || 0));
   box.innerHTML =
     '<div class="card res">' +
@@ -1117,6 +1140,7 @@ function renderAI(r){
 }
 function renderBankResult(bq, score, askedText){
   var box = $('#result');
+  if(stream){ liveSetAnswer(bankLabel(bq), 'bankadan · %' + Math.round(score * 100) + ' eşleşme', bq.rationale || ''); }
   box.innerHTML =
     '<div class="card res">' +
       '<div class="res-kicker" style="color:var(--acc)">SORU BANKASINDAN · ANINDA</div>' +
@@ -1145,7 +1169,7 @@ function resetAll(){
   frozen.removeAttribute('src');
   if(stream){
     try { video.play().catch(function(){}); } catch(e){}   // donuk kalması kaldırıldı
-    if(live.on && !live.timer){ live.lastSig = null; live.stableCount = 0; live.timer = setInterval(liveTick, 2500); }
+    if(live.on && !live.timer){ live.lastSig = null; live.stableCount = 0; live.timer = setInterval(liveTick, 700); }
   } else if(currentTab === 'camera'){
     startCam();
   }
@@ -1184,26 +1208,37 @@ async function ocrImage(b64){
 /* Kamera acik kalir; 2,5 sn'de bir kare alinir. Kare farki buyukse yeni soru
    demektir -> OCR + banka eslestirmesi -> bankada yoksa AI'a gider.
    Cevap kamera goruntusunun uzerine buyuk harf olarak yazilir. */
-var live = { on: false, wanted: false, timer: null, busy: false, lastSig: null, answering: false, gen: 0, stableCount: 0 };
+var live = { on: false, wanted: true, timer: null, busy: false, lastSig: null, answering: false, answered: false, gen: 0, stableCount: 0 };
 var liveSwitch = $('#liveSwitch'), liveBadge = $('#liveBadge'), liveAnswer = $('#liveAnswer');
 
-function liveSetAnswer(letters, sub){
+function liveSetAnswer(letters, sub, why){
   liveAnswer.hidden = false;
   var L = liveAnswer.querySelector('.L');
   L.textContent = letters;
   L.classList.toggle('long', String(letters).length > 3);
   liveAnswer.querySelector('.sub').textContent = sub || '';
+  // Aciklama da kameranin icinde kalsin (kisa tutulur)
+  var w = liveAnswer.querySelector('.why');
+  if(w){
+    var t = String(why || '').replace(/\s+/g, ' ').trim();
+    if(t){ w.textContent = t.slice(0, 150); w.hidden = false; }
+    else { w.textContent = ''; w.hidden = true; }
+  }
   liveAnswer.classList.remove('think');
 }
 function liveSetThinking(sub){
   liveAnswer.hidden = false;
   liveAnswer.querySelector('.L').textContent = '…';
   liveAnswer.querySelector('.sub').textContent = sub || 'okunuyor';
+  var w = liveAnswer.querySelector('.why');
+  if(w){ w.textContent = ''; w.hidden = true; }
   liveAnswer.classList.add('think');
 }
 function liveHideAnswer(){
   liveAnswer.hidden = true;
   liveAnswer.classList.remove('think');
+  var w = liveAnswer.querySelector('.why');
+  if(w){ w.textContent = ''; w.hidden = true; }
 }
 function frameSignature(){
   // 48x64 kucuk gri kare - mean & hamming benzerligi icin bit dizisi
@@ -1241,11 +1276,11 @@ function liveTick(){
       if(live.lastSig){
         var dist = sigDistance(sig, live.lastSig);
         live.lastSig = sig;
-        if(dist < 0.045){
+        if(dist < 0.03){
           // Goruntu stabil — ayni soru hala orada.
           live.stableCount++;
-          // Stabil ve henuz cevaplanmamis bir soru: 1 kez tetikle (cevabin ardindan answered kilidi)
-          if(live.stableCount >= 2 && !live.answering && !live.answered){
+          // Stabil ve henuz cevaplanmamis bir soru: hemen tetikle (cevabin ardindan answered kilidi)
+          if(live.stableCount >= 1 && !live.answering && !live.answered){
             live.answered = true;
             live.gen++;   // eski islemleri gecersiz kil
             var du = freezeFrame();
@@ -1279,7 +1314,7 @@ async function liveProcess(b64){
       var m = matchBank(text, 1, 0.42);
       if(m.length){
         var lbl = bankLabel(m[0].q);
-        liveSetAnswer(lbl, 'bankadan · %' + Math.round(m[0].s * 100) + ' eşleşme');
+        liveSetAnswer(lbl, 'bankadan · %' + Math.round(m[0].s * 100) + ' eşleşme', m[0].q.rationale || '');
         if(navigator.vibrate) navigator.vibrate(30);
         return;
       }
@@ -1296,7 +1331,7 @@ async function liveProcess(b64){
             ? 'tartışmalı · ' + r.vote.same + '/' + r.vote.total
             : '✓ ' + r.vote.same + '/' + r.vote.total + ' model aynı';
         }
-        liveSetAnswer(letters, sub);
+        liveSetAnswer(letters, sub, (r && r.explanation_tr) || '');
         if(navigator.vibrate) navigator.vibrate(30);
       },
       onErr: function(e){
@@ -1327,11 +1362,11 @@ function liveStart(){
     liveSwitch.classList.add('on');
     liveSwitch.setAttribute('aria-checked', 'true');
     liveBadge.hidden = false;
-    if(!live.timer){ live.timer = setInterval(liveTick, 1500); }
+    if(!live.timer){ live.timer = setInterval(liveTick, 700); }
     if(navigator.wakeLock && navigator.wakeLock.request){
       navigator.wakeLock.request('screen').then(function(wl){ live.wakeLock = wl; }).catch(function(){});
     }
-    toast('🔴 Canlı okuma açık — soruyu kameraya tut, cevap ekranda belirecek');
+    toast('🔴 Otomatik okuma açık — soru değişince kendi çeker, cevap kamerada çıkar');
   };
   if(stream){ go(); return; }
   // Kamera kapaliysa once acilmasini BEKLE (izin animasyonu vs.), sonra canliyi baslat
@@ -1733,6 +1768,12 @@ if($('#orManual')) $('#orManual').addEventListener('change', function(){
     }).catch(function(){ $('#swVer').textContent = 'çevrimdışı kapalı'; });
   }
   btnShot.addEventListener('click', capture);
+  // Uygulama acilir acilmaz kamera + otomatik cekim baslasin (izin varsa)
+  if(currentTab === 'camera'){
+    startCam().then(function(){
+      if(live.wanted && !live.on) liveStart();
+    }).catch(function(){ /* izin yoksa dugme ile tekrar denenir */ });
+  }
 })();
 </script>
 </body>
